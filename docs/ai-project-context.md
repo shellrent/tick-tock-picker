@@ -98,8 +98,9 @@ or foreign components; classes and custom properties use `tick-tock-`.
 Tasks 1–7 (foundation, identity, values, lifecycle, theme, accessibility and forms,
 distribution) and the later tasks #1–#30 are complete: the behavior they produced is
 described in the contracts, which link the regressions. Version `1.0.0-rc.0` is the
-last version released before the move to GitHub; the package has not been published on
-the public npm registry yet.
+last version released before the move to GitHub. Version `1.0.0` (tag `v1.0.0`,
+2026-12-18) is the first stable version and the first one on the public npm registry;
+it has the same component as `1.0.0-rc.0`.
 
 The move to GitHub (2026-12-18) renamed the package to `@shellrent/tick-tock-picker`,
 translated the documentation into English, replaced the previous CI with GitHub
@@ -119,10 +120,11 @@ only Chromium runs locally and the CI checks the three engines.
   unit tests and the Chromium Playwright suites, with a 90% target on lines and branches.
 - [GH-2](https://github.com/shellrent/tick-tock-picker/issues/2) (to be confirmed): the
   base code shared with Super Select in a common package.
-- **First publication on npm:** bump the version with the changes listed under
-  "Unreleased" in the changelog, publish the first version by hand
-  (`node build/release.mjs --direct`), then configure trusted publishing on npmjs.com;
-  see the [distribution contract](distribution-contract.md#release-flow).
+- **First publication on npm:** `1.0.0` is published by hand from the archive of the
+  `v1.0.0` tag run (`node build/release.mjs --direct`), because a trusted publisher can
+  only be configured on a package that exists; then trusted publishing is configured on
+  npmjs.com and later versions follow the
+  [release flow](distribution-contract.md#release-flow).
 - **Manual checks of the host application:** the automatic suites do not certify WCAG,
   every screen reader or physical touch devices and virtual keyboards. Repeat contrast,
   focus and assistive reading after customizing tokens, renderers or the form structure;
