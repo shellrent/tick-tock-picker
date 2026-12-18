@@ -1,6 +1,6 @@
 {
   "name": "@shellrent/tick-tock-picker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "description": "Framework-independent date, date range and time pickers in plain JavaScript, without jQuery.",
   "author": "Tobia Zanarella",

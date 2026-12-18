@@ -8,6 +8,15 @@ All notable changes to `@shellrent/tick-tock-picker`. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
+The component is the same as in 1.0.0.
+
+### Changed
+
+- First version published by the release workflow with npm trusted publishing, with
+  the provenance of the build.
+
 ## [1.0.0] - 2026-12-18
 
 First stable version, and the first one published on the public npm registry. The
@@ -106,5 +115,6 @@ First release candidate, distributed privately.
 - Requirement matrix and time zones in the browser suite (#4).
 - Manual publication from release tags (#5).
 
-[Unreleased]: https://github.com/shellrent/tick-tock-picker/compare/v1.0.0...main
+[Unreleased]: https://github.com/shellrent/tick-tock-picker/compare/v1.0.1...main
+[1.0.1]: https://github.com/shellrent/tick-tock-picker/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/shellrent/tick-tock-picker/releases/tag/v1.0.0
