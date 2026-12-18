@@ -74,7 +74,7 @@
     "alpinejs": "^3.17.5",
     "autoprefixer": "^10.6.1",
     "cssnano": "^9.9.0",
-    "eslint": "^10.13.0",
+    "eslint": "^10.17.0",
     "globals": "^17.13.0",
     "jquery": "^4.0.0",
     "jquery3": "npm:jquery@^3.7.1",
