@@ -1,0 +1,76 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import EventHandler from '../../js/src/dom/event-handler.js'
+import ResourceScope from '../../js/src/util/resource-scope.js'
+
+afterEach(() => vi.useRealTimers())
+
+describe('view resource ownership', () => {
+  it('removes native listeners with their capture option and preserves application listeners', () => {
+    const target = new EventTarget()
+    const scope = new ResourceScope()
+    const own = vi.fn()
+    const application = vi.fn()
+    scope.listenNative(target, 'submit', own, true)
+    target.addEventListener('submit', application)
+    scope.dispose()
+    target.dispatchEvent(new Event('submit'))
+    expect(own).not.toHaveBeenCalled()
+    expect(application).toHaveBeenCalledOnce()
+  })
+  it('removes only its own registrations, even with a shared callback', () => {
+    const element = new EventTarget()
+    const callback = vi.fn()
+    const first = new ResourceScope()
+    const second = new ResourceScope()
+    first.listen(element, 'click.tick-tock.test', callback)
+    second.listen(element, 'click.tick-tock.test', callback)
+    EventHandler.on(element, 'click.application', callback)
+    first.dispose()
+    first.dispose()
+    element.dispatchEvent(new Event('click'))
+    expect(callback).toHaveBeenCalledTimes(2)
+    second.dispose()
+    EventHandler.off(element, '.application')
+  })
+
+  it('cancels pending timers and refuses new timers after disposal', () => {
+    vi.useFakeTimers()
+    const scope = new ResourceScope()
+    const callback = vi.fn()
+    scope.timeout(callback, 100)
+    scope.timeout(callback, 0)
+    scope.dispose()
+    expect(scope.timeout(callback, 100)).toBeNull()
+    vi.runAllTimers()
+    expect(callback).not.toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('cancels one timer without canceling the others', () => {
+    vi.useFakeTimers()
+    const scope = new ResourceScope()
+    const canceled = vi.fn()
+    const remaining = vi.fn()
+    scope.clearTimeout(scope.timeout(canceled, 100))
+    scope.timeout(remaining, 100)
+    vi.runAllTimers()
+    expect(canceled).not.toHaveBeenCalled()
+    expect(remaining).toHaveBeenCalledOnce()
+    scope.dispose()
+  })
+
+  it('allows an event target to be reused after all previous handlers are removed', () => {
+    const element = new EventTarget()
+    const old = vi.fn()
+    const next = vi.fn()
+    EventHandler.on(element, 'click.tick-tock.test', old)
+    EventHandler.off(element, '.tick-tock')
+    EventHandler.off(element, '.tick-tock')
+    EventHandler.on(element, 'click.tick-tock.test', next)
+    element.dispatchEvent(new Event('click'))
+    expect(old).not.toHaveBeenCalled()
+    expect(next).toHaveBeenCalledOnce()
+    expect(Object.hasOwn(element, 'uidEvent')).toBe(false)
+    EventHandler.off(element, '.tick-tock')
+  })
+})

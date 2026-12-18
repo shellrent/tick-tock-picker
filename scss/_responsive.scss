@@ -1,0 +1,103 @@
+@use "variables" as *;
+
+.tick-tock-date-picker,
+.tick-tock-time-picker {
+  max-inline-size: 100%;
+}
+
+.tick-tock-date-picker-dropdown,
+.tick-tock-time-picker-dropdown {
+  max-inline-size: calc(100vw - 1rem);
+  max-block-size: calc(var(--tick-tock-viewport-height, 100dvh) - 3rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.tick-tock-date-picker-footer,
+.tick-tock-time-picker-footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  background-color: inherit;
+}
+
+@media (max-width: 767.98px) {
+  .tick-tock-date-picker-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tick-tock-date-picker-ranges {
+    display: flex;
+    flex-wrap: wrap;
+    width: auto;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--tick-tock-date-picker-ranges-border-color);
+
+    .tick-tock-button {
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .tick-tock-calendar-nav-date {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-inline-size: 0;
+  }
+
+  .tick-tock-calendar-nav-prev:has(.tick-tock-button-prev) .tick-tock-button-double-prev,
+  .tick-tock-calendar-nav-next:has(.tick-tock-button-next) .tick-tock-button-double-next {
+    display: none;
+  }
+
+  .tick-tock-calendar {
+    --tick-tock-calendar-table-cell-size: min(#{$calendar-table-cell-size}, calc((100vw - 2rem) / 7));
+  }
+
+  .tick-tock-show-week-numbers .tick-tock-calendar {
+    --tick-tock-calendar-table-cell-size: min(#{$calendar-table-cell-size}, calc((100vw - 2rem) / 8));
+  }
+}
+
+@media (max-width: 374.98px) {
+  .tick-tock-date-picker-input-group[data-tick-tock-range="true"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+
+    > .tick-tock-date-picker-input-wrapper,
+    > .tick-tock-date-picker-input {
+      grid-column: 1;
+      width: 100%;
+    }
+
+    > .tick-tock-date-picker-separator { display: none; }
+    > .tick-tock-date-picker-indicator { grid-area: 1 / 2 / span 2 / 3; }
+    > .tick-tock-date-picker-cleaner { grid-area: 1 / 3 / span 2 / 4; }
+  }
+}
+
+@media (pointer: coarse) {
+  .tick-tock-date-picker-indicator,
+  .tick-tock-date-picker-cleaner,
+  .tick-tock-time-picker-indicator,
+  .tick-tock-time-picker-cleaner,
+  .tick-tock-calendar-nav-btn,
+  .tick-tock-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .tick-tock-time-picker,
+  .tick-tock-time-picker-dropdown {
+    --tick-tock-time-picker-roll-cell-height: 2.75rem;
+  }
+}
+
+@media (hover: none) {
+  .tick-tock-date-picker-cleaner,
+  .tick-tock-time-picker-cleaner {
+    display: flex;
+  }
+}

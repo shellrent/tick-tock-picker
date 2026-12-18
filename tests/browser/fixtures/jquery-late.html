@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <title>jQuery loaded after the adapter</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/dist/css/tick-tock-picker.min.css">
+    <!-- The adapter runs while the document is still loading, before jQuery exists. -->
+    <script src="/dist/js/tick-tock-picker.jquery.bundle.min.js"></script>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script>window.pluginsBeforeDOMContentLoaded = Boolean(window.jQuery)</script>
+    <script src="/node_modules/jquery/dist/jquery.js"></script>
+    <script>window.pluginsWhenjQueryArrives = typeof window.jQuery.fn.tickTockDatePicker</script>
+  </body>
+</html>

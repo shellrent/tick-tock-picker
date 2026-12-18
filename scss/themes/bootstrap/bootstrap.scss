@@ -1,0 +1,6 @@
+// Standalone visual variant: it does not import or require Bootstrap CSS.
+@forward "../../tick-tock-picker" with (
+  $primary: #0d6efd !default,
+  $danger: #dc3545 !default,
+  $success: #198754 !default
+);

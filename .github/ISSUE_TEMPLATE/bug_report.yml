@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. To report a vulnerability, do not open an issue: follow the [security policy](https://github.com/shellrent/tick-tock-picker/security/policy).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version of `@shellrent/tick-tock-picker`.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      multiple: true
+      options:
+        - DatePicker
+        - DateRangePicker
+        - TimePicker
+        - TimeRangePicker
+        - Calendar
+        - jQuery adapter
+        - Theme / CSS
+        - Types / packaging
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and environment
+      description: Browser and version, operating system, framework or bundler if any.
+      placeholder: Firefox 140 on Windows 11, Vite 8
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: The configuration, the locale and the format, and a minimal snippet or a link to an online sandbox.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

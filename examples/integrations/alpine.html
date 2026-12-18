@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Tick Tock Picker · Alpine</title></head>
+<body x-data="{ visible: true }">
+  <button type="button" @click="visible = !visible">Mostra/nascondi picker</button>
+  <template x-if="visible">
+    <form x-data="bookingDate" @submit.prevent>
+      <label for="arrival">Arrivo</label><div id="date" x-ignore></div>
+      <button type="submit">Conferma</button><button type="reset">Ripristina</button>
+      <output x-text="value" aria-live="polite"></output>
+    </form>
+  </template>
+  <script type="module" src="./alpine.js"></script>
+</body></html>

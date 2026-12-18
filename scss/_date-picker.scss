@@ -1,0 +1,366 @@
+@use "functions/escape-svg" as *;
+@use "variables" as *;
+@use "mixins" as *;
+
+.tick-tock-date-picker,
+*:not(.tick-tock-date-picker) > .tick-tock-date-picker-dropdown {
+  // scss-docs-start date-picker-css-vars
+  --#{$prefix}date-picker-zindex: #{$date-picker-zindex};
+  --#{$prefix}date-picker-font-family: #{$date-picker-font-family};
+  --#{$prefix}date-picker-font-size: #{$date-picker-font-size};
+  --#{$prefix}date-picker-font-weight: #{$date-picker-font-weight};
+  --#{$prefix}date-picker-line-height: #{$date-picker-line-height};
+  --#{$prefix}date-picker-color: #{$date-picker-color};
+  --#{$prefix}date-picker-bg: #{$date-picker-bg};
+  --#{$prefix}date-picker-box-shadow: #{$date-picker-box-shadow};
+  --#{$prefix}date-picker-border-width: #{$date-picker-border-width};
+  --#{$prefix}date-picker-border-color: #{$date-picker-border-color};
+  --#{$prefix}date-picker-border-radius: #{$date-picker-border-radius};
+  --#{$prefix}date-picker-disabled-color: #{$date-picker-disabled-color};
+  --#{$prefix}date-picker-disabled-bg: #{$date-picker-disabled-bg};
+  --#{$prefix}date-picker-disabled-border-color: #{$date-picker-disabled-border-color};
+  --#{$prefix}date-picker-focus-color: #{$date-picker-focus-color};
+  --#{$prefix}date-picker-focus-bg: #{$date-picker-focus-bg};
+  --#{$prefix}date-picker-focus-border-color: #{$date-picker-focus-border-color};
+  --#{$prefix}date-picker-focus-box-shadow: #{$date-picker-focus-box-shadow};
+  --#{$prefix}date-picker-placeholder-color: #{$date-picker-placeholder-color};
+  --#{$prefix}date-picker-padding-y: #{$date-picker-padding-y};
+  --#{$prefix}date-picker-padding-x: #{$date-picker-padding-x};
+  --#{$prefix}date-picker-gap: #{$date-picker-gap};
+  --#{$prefix}date-picker-indicator-width: #{$date-picker-indicator-width};
+  --#{$prefix}date-picker-indicator-icon: #{escape-svg($date-picker-indicator-icon)};
+  --#{$prefix}date-picker-indicator-icon-color: #{$date-picker-indicator-icon-color};
+  --#{$prefix}date-picker-indicator-icon-size: #{$date-picker-indicator-icon-size};
+  --#{$prefix}date-picker-cleaner-width: #{$date-picker-cleaner-width};
+  --#{$prefix}date-picker-cleaner-icon: #{escape-svg($date-picker-cleaner-icon)};
+  --#{$prefix}date-picker-cleaner-icon-color: #{$date-picker-cleaner-icon-color};
+  --#{$prefix}date-picker-cleaner-icon-hover-color: #{$date-picker-cleaner-icon-hover-color};
+  --#{$prefix}date-picker-cleaner-icon-size: #{$date-picker-cleaner-icon-size};
+  --#{$prefix}date-picker-separator-width: #{$date-picker-separator-width};
+  --#{$prefix}date-picker-separator-icon: #{escape-svg($date-picker-separator-icon)};
+  --#{$prefix}date-picker-separator-icon-rtl: #{escape-svg($date-picker-separator-icon-rtl)};
+  --#{$prefix}date-picker-separator-icon-size: #{$date-picker-separator-icon-size};
+  --#{$prefix}date-picker-dropdown-bg: #{$date-picker-dropdown-bg};
+  --#{$prefix}date-picker-dropdown-border-width: #{$date-picker-dropdown-border-width};
+  --#{$prefix}date-picker-dropdown-border-color: #{$date-picker-dropdown-border-color};
+  --#{$prefix}date-picker-dropdown-border-radius: #{$date-picker-dropdown-border-radius};
+  --#{$prefix}date-picker-dropdown-box-shadow: #{$date-picker-dropdown-box-shadow};
+  --#{$prefix}date-picker-ranges-width: #{$date-picker-ranges-width};
+  --#{$prefix}date-picker-ranges-padding: #{$date-picker-ranges-padding};
+  --#{$prefix}date-picker-ranges-border-width: #{$date-picker-ranges-border-width};
+  --#{$prefix}date-picker-ranges-border-color: #{$date-picker-ranges-border-color};
+  --#{$prefix}date-picker-timepicker-width: #{$date-picker-timepicker-width};
+  --#{$prefix}date-picker-timepicker-border-color: #{$date-picker-timepicker-border-color};
+  --#{$prefix}date-picker-timepicker-border-top: #{$date-picker-timepicker-border-width} solid var(--#{$prefix}date-picker-timepicker-border-color);
+  --#{$prefix}date-picker-footer-padding: #{$date-picker-footer-padding};
+  --#{$prefix}date-picker-footer-border-width: #{$date-picker-footer-border-width};
+  --#{$prefix}date-picker-footer-border-color: #{$date-picker-footer-border-color};
+  // scss-docs-end date-picker-css-vars
+
+  &.tick-tock-is-invalid {
+    $focus-box-shadow: 0 0 $input-btn-focus-blur $input-focus-width rgba($date-picker-invalid-border-color, $input-btn-focus-color-opacity);
+
+    --#{$prefix}date-picker-border-color: #{$date-picker-invalid-border-color} !important; // stylelint-disable-line declaration-no-important
+    --#{$prefix}date-picker-indicator-icon-color: #{$date-picker-indicator-invalid-icon-color} !important; // stylelint-disable-line declaration-no-important
+    --#{$prefix}date-picker-indicator-icon: #{escape-svg($date-picker-indicator-invalid-icon)} !important; // stylelint-disable-line declaration-no-important
+    --#{$prefix}date-picker-focus-border-color: #{$date-picker-invalid-border-color} !important; // stylelint-disable-line declaration-no-important
+    --#{$prefix}date-picker-focus-box-shadow: #{$focus-box-shadow} !important; // stylelint-disable-line declaration-no-important
+  }
+
+  &.tick-tock-is-valid {
+    $focus-box-shadow: 0 0 $input-btn-focus-blur $input-focus-width rgba($date-picker-valid-border-color, $input-btn-focus-color-opacity);
+
+    --#{$prefix}date-picker-border-color: #{$date-picker-valid-border-color} !important; // stylelint-disable-line declaration-no-important
+    --#{$prefix}date-picker-indicator-icon-color: #{$date-picker-indicator-valid-icon-color} !important; // stylelint-disable-line declaration-no-important
+    --#{$prefix}date-picker-indicator-icon: #{escape-svg($date-picker-indicator-valid-icon)} !important; // stylelint-disable-line declaration-no-important
+    --#{$prefix}date-picker-focus-border-color: #{$date-picker-valid-border-color} !important; // stylelint-disable-line declaration-no-important
+    --#{$prefix}date-picker-focus-box-shadow: #{$focus-box-shadow} !important; // stylelint-disable-line declaration-no-important
+  }
+}
+
+.tick-tock-date-picker-input-group {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--#{$prefix}date-picker-gap);
+  align-items: stretch;
+  width: 100%;
+  padding: var(--#{$prefix}date-picker-padding-y) var(--#{$prefix}date-picker-padding-x);
+  background-color: var(--#{$prefix}date-picker-bg);
+  background-clip: padding-box;
+  border: var(--#{$prefix}date-picker-border-width) solid var(--#{$prefix}date-picker-border-color);
+  @include border-radius(var(--#{$prefix}date-picker-border-radius));
+
+  @media (hover: hover) {
+    &:hover {
+      .tick-tock-date-picker-input:not(:placeholder-shown),
+      .tick-tock-date-picker-input-wrapper:has(.tick-tock-date-picker-input:not(.tick-tock-date-picker-input-preview):not(:placeholder-shown)) {
+        ~ .tick-tock-date-picker-indicator:not(:last-child) {
+          display: none;
+        }
+        ~ .tick-tock-date-picker-cleaner {
+          display: flex;
+        }
+      }
+    }
+  }
+
+  .tick-tock-date-picker & {
+    @include transition($input-transition);
+  }
+
+  .tick-tock-date-picker.tick-tock-disabled & {
+    --#{$prefix}date-picker-border-color: var(--#{$prefix}date-picker-disabled-border-color);
+    background-color: var(--#{$prefix}date-picker-disabled-bg);
+  }
+
+  .tick-tock-date-picker.tick-tock-show &,
+  &:has(*:focus) {
+    background-color: var(--#{$prefix}date-picker-focus-bg);
+    border-color: var(--#{$prefix}date-picker-focus-border-color);
+    outline: 0;
+    @if $enable-shadows {
+      box-shadow: var(--#{$prefix}date-picker-box-shadow), var(--#{$prefix}date-picker-focus-box-shadow);
+    } @else {
+      box-shadow: var(--#{$prefix}date-picker-focus-box-shadow);
+    }
+  }
+}
+
+.tick-tock-date-picker-input-wrapper {
+  position: relative;
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+
+.tick-tock-date-picker-input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0;
+  font-family: var(--#{$prefix}date-picker-font-family);
+  @include font-size(var(--#{$prefix}date-picker-font-size));
+  font-weight: var(--#{$prefix}date-picker-font-weight);
+  line-height: var(--#{$prefix}date-picker-line-height);
+  color: var(--#{$prefix}date-picker-color);
+  appearance: none;
+  background: transparent;
+  border: 0;
+
+  .tick-tock-date-picker.tick-tock-show & {
+    color: var(--#{$prefix}date-picker-focus-color);
+  }
+
+  &:disabled {
+    color: var(--#{$prefix}date-picker-disabled-color);
+  }
+
+  &:focus {
+    z-index: 5;
+    outline: 0;
+  }
+
+  &::placeholder {
+    color: var(--#{$prefix}date-picker-placeholder-color);
+    opacity: 1;
+  }
+
+  &.tick-tock-hover {
+    color: var(--#{$prefix}date-picker-placeholder-color);
+  }
+}
+
+:not(.tick-tock-date-picker-input-wrapper) > .tick-tock-date-picker-input {
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+
+.tick-tock-date-picker-input-preview {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  background: var(--#{$prefix}date-picker-bg);
+}
+
+.tick-tock-date-picker-cleaner,
+.tick-tock-date-picker-separator,
+.tick-tock-date-picker-indicator {
+  position: relative;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  &::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    content: "";
+  }
+}
+
+.tick-tock-date-picker-cleaner {
+  display: none;
+  width: var(--#{$prefix}date-picker-cleaner-width);
+
+  &::before {
+    background-color: var(--#{$prefix}date-picker-cleaner-icon-color);
+    mask: var(--#{$prefix}date-picker-cleaner-icon) center / var(--#{$prefix}date-picker-cleaner-icon-size) no-repeat;
+  }
+
+  &:hover::before {
+    background-color: var(--#{$prefix}date-picker-cleaner-icon-hover-color);
+  }
+}
+
+.tick-tock-date-picker-indicator {
+  width: var(--#{$prefix}date-picker-indicator-width);
+
+  &::before {
+    background-color: var(--#{$prefix}date-picker-indicator-icon-color);
+    mask: var(--#{$prefix}date-picker-indicator-icon) center / var(--#{$prefix}date-picker-indicator-icon-size) no-repeat;
+  }
+
+  &:focus {
+    z-index: 5;
+    outline: 2px solid $accent-color;
+    outline-offset: 2px;
+    box-shadow: var(--#{$prefix}focus-ring-x, 0) var(--#{$prefix}focus-ring-y, 0) var(--#{$prefix}focus-ring-blur, 0) var(--#{$prefix}focus-ring-width, .25rem) var(--#{$prefix}focus-ring-color, color-mix(in srgb, var(--#{$prefix}primary, #{$primary}) 25%, transparent));
+    @include border-radius($border-radius);
+  }
+}
+
+.tick-tock-date-picker-separator {
+  width: var(--#{$prefix}date-picker-separator-width);
+
+  &::before {
+    background-color: $date-picker-separator-icon-color;
+    mask: var(--#{$prefix}date-picker-separator-icon) center / var(--#{$prefix}date-picker-separator-icon-size) no-repeat;
+  }
+
+  &:dir(rtl)::before {
+    mask: var(--#{$prefix}date-picker-separator-icon-rtl) center / var(--#{$prefix}date-picker-separator-icon-size) no-repeat;
+  }
+}
+
+.tick-tock-date-picker-dropdown {
+  position: absolute;
+  z-index: var(--#{$prefix}date-picker-zindex);
+  display: none;
+  width: min-content;
+  background-color: var(--#{$prefix}date-picker-dropdown-bg);
+  background-clip: padding-box;
+  border: var(--#{$prefix}date-picker-dropdown-border-width) solid var(--#{$prefix}date-picker-dropdown-border-color);
+  @include border-radius(var(--#{$prefix}date-picker-dropdown-border-radius));
+  @include box-shadow(var(--#{$prefix}date-picker-dropdown-box-shadow));
+
+
+  .tick-tock-date-picker.tick-tock-show &,
+  &.tick-tock-show {
+    display: block;
+  }
+}
+
+.tick-tock-date-picker-body {
+  display: grid;
+  grid-template-areas:
+    "ranges calendars"
+    "ranges timepickers";
+  grid-template-rows: auto;
+  grid-template-columns: auto auto;
+}
+
+.tick-tock-date-picker-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--#{$prefix}date-picker-footer-padding);
+  border-top: var(--#{$prefix}date-picker-footer-border-width) solid var(--#{$prefix}date-picker-footer-border-color);
+
+  .tick-tock-button + .tick-tock-button {
+    margin-inline-start: .5rem;
+  }
+}
+
+.tick-tock-date-picker-ranges {
+  grid-area: ranges;
+  width: var(--#{$prefix}date-picker-ranges-width);
+  padding: var(--#{$prefix}date-picker-ranges-padding);
+  border-inline-end: var(--#{$prefix}date-picker-ranges-border-width) solid var(--#{$prefix}date-picker-ranges-border-color);
+}
+
+.tick-tock-date-picker-calendars {
+  display: flex;
+  grid-area: calendars;
+
+  .tick-tock-date-picker-calendar {
+    &:not(:last-child) {
+      .tick-tock-calendar-nav-next {
+        visibility: hidden;
+      }
+    }
+    &:not(:first-child) {
+      .tick-tock-calendar-nav-prev {
+        visibility: hidden;
+      }
+    }
+  }
+}
+
+.tick-tock-date-picker-timepickers {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: timepickers;
+  justify-content: space-between;
+  border-top: var(--#{$prefix}date-picker-timepicker-border-top);
+
+  .tick-tock-time-picker {
+    width: var(--#{$prefix}date-picker-timepicker-width);
+  }
+
+  @include media-breakpoint-down(md) {
+    display: block;
+
+    .tick-tock-time-picker {
+      width: 100%;
+
+      + .tick-tock-time-picker {
+        border-top: var(--#{$prefix}date-picker-timepicker-border-top);
+      }
+    }
+  }
+}
+
+.tick-tock-date-picker-sm {
+  --#{$prefix}date-picker-font-size: #{$date-picker-font-size-sm};
+  --#{$prefix}date-picker-border-radius: #{$date-picker-border-radius-sm};
+  --#{$prefix}date-picker-padding-y: #{$date-picker-padding-y-sm};
+  --#{$prefix}date-picker-padding-x: #{$date-picker-padding-x-sm};
+  --#{$prefix}date-picker-gap: #{$date-picker-gap-sm};
+  --#{$prefix}date-picker-cleaner-width: #{$date-picker-cleaner-width-sm};
+  --#{$prefix}date-picker-cleaner-icon-size: #{$date-picker-cleaner-icon-size-sm};
+  --#{$prefix}date-picker-indicator-width: #{$date-picker-indicator-width-sm};
+  --#{$prefix}date-picker-indicator-icon-size: #{$date-picker-indicator-icon-size-sm};
+  --#{$prefix}date-picker-separator-width: #{$date-picker-separator-width-sm};
+  --#{$prefix}date-picker-separator-icon-size: #{$date-picker-separator-icon-size-sm};
+}
+
+.tick-tock-date-picker-lg {
+  --#{$prefix}date-picker-font-size: #{$date-picker-font-size-lg};
+  --#{$prefix}date-picker-border-radius: #{$date-picker-border-radius-lg};
+  --#{$prefix}date-picker-padding-y: #{$date-picker-padding-y-lg};
+  --#{$prefix}date-picker-padding-x: #{$date-picker-padding-x-lg};
+  --#{$prefix}date-picker-gap: #{$date-picker-gap-lg};
+  --#{$prefix}date-picker-cleaner-width: #{$date-picker-cleaner-width-lg};
+  --#{$prefix}date-picker-cleaner-icon-size: #{$date-picker-cleaner-icon-size-lg};
+  --#{$prefix}date-picker-indicator-width: #{$date-picker-indicator-width-lg};
+  --#{$prefix}date-picker-indicator-icon-size: #{$date-picker-indicator-icon-size-lg};
+  --#{$prefix}date-picker-separator-width: #{$date-picker-separator-width-lg};
+  --#{$prefix}date-picker-separator-icon-size: #{$date-picker-separator-icon-size-lg};
+}

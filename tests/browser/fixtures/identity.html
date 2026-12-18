@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <title>Tick Tock Picker — identità</title>
+    <link rel="stylesheet" href="/dist/css/tick-tock-picker.css">
+  </head>
+  <body>
+    <button id="outside">Fuori dai picker</button>
+    <div id="date" data-tick-tock-toggle="date-picker"
+      data-tick-tock-config='{"locale":"it-IT","required":false,"calendarDate":"2026-10-01","placeholder":["Da JSON"]}'
+      data-tick-tock-placeholder="Da attributo"></div>
+    <div id="range" data-tick-tock-toggle="date-range-picker" data-tick-tock-locale="it-IT"
+      data-tick-tock-calendar-date="2026-10-01" data-tick-tock-required="false"></div>
+    <div id="time" data-tick-tock-toggle="time-picker"
+      data-tick-tock-config='{"locale":"it-IT","required":false,"time":"09:30:00","format":"H:i"}'></div>
+    <div id="calendar" data-tick-tock-toggle="calendar"
+      data-tick-tock-config='{"locale":"it-IT","calendarDate":"2026-10-01","calendars":1}'></div>
+    <script type="module" src="/js/index.esm.js"></script>
+  </body>
+</html>

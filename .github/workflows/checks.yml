@@ -1,0 +1,138 @@
+# Checks shared by the CI and the release workflows: lint, unit tests with coverage,
+# build, type tests, the installed package and the npm archive, then the component
+# suites on the three engines and in the browser time zone matrix, the integration
+# examples and the documentation site. The `build` artifact (dist/ and the archive in
+# .cache/packages/) is what the release workflow publishes.
+name: Checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
+
+jobs:
+  build:
+    name: Lint, unit tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          # No dependency cache for release tags: the archive is built from a clean install.
+          cache: ${{ github.ref_type == 'tag' && '' || 'npm' }}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: npm run test:types
+      - run: npm run test:package
+      - run: |
+          mkdir -p .cache/packages
+          npm pack --ignore-scripts --pack-destination .cache/packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            dist/
+            .cache/packages/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: unit-reports
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            coverage/
+            test-results/
+
+  browser:
+    name: Components (${{ matrix.suite }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: chromium
+            browsers: chromium
+            projects: --project=chromium
+          - suite: firefox
+            browsers: firefox
+            projects: --project=firefox
+          - suite: webkit
+            browsers: webkit
+            projects: --project=webkit
+          - suite: time-zones
+            browsers: chromium
+            projects: --project=chromium-utc --project=chromium-new-york --project=chromium-kolkata
+    env:
+      PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit/browser-${{ matrix.suite }}.xml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ github.ref_type == 'tag' && '' || 'npm' }}
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build
+      - run: npx playwright install --with-deps ${{ matrix.browsers }}
+      - run: npx playwright test ${{ matrix.projects }} --output test-results/components-${{ matrix.suite }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: browser-reports-${{ matrix.suite }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: test-results/
+
+  # The integration examples built against the installed archive (Vite, jQuery, Alpine,
+  # Next.js) and the documentation site, built for production.
+  integrations:
+    name: Integrations (${{ matrix.browser }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit/integrations-${{ matrix.browser }}.xml
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ github.ref_type == 'tag' && '' || 'npm' }}
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build
+      - run: npm run test:integrations:build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --config playwright.integrations.config.mjs --project=${{ matrix.browser }}
+      - run: npm run docs:build
+      - run: npx playwright test --config playwright.site.config.mjs --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: integration-reports-${{ matrix.browser }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: test-results/

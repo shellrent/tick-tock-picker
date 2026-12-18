@@ -1,0 +1,123 @@
+// stylelint-disable selector-max-class, selector-max-compound-selectors, value-keyword-case
+// Windows high contrast and the other forced color modes (#23). The browser replaces
+// backgrounds and shadows with system colors, so the states drawn with them (selection,
+// range, today, focus) get borders or outlines, and the icons painted with an SVG mask
+// get a system color instead of the Canvas background that would hide them.
+
+@media (forced-colors: active) {
+  // Icons: the mask shape is filled with the button text color.
+  .tick-tock-calendar-nav-icon,
+  .tick-tock-calendar-nav-icon:hover,
+  .tick-tock-date-picker-indicator::before,
+  .tick-tock-date-picker-cleaner::before,
+  .tick-tock-date-picker-cleaner:hover::before,
+  .tick-tock-time-picker-indicator::before,
+  .tick-tock-time-picker-cleaner::before,
+  .tick-tock-time-picker-cleaner:hover::before,
+  .tick-tock-time-picker-inline-icon {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+
+  :disabled > .tick-tock-calendar-nav-icon,
+  .tick-tock-date-picker-indicator:disabled::before,
+  .tick-tock-date-picker-cleaner:disabled::before,
+  .tick-tock-time-picker-indicator:disabled::before,
+  .tick-tock-time-picker-cleaner:disabled::before,
+  .tick-tock-time-picker.tick-tock-disabled .tick-tock-time-picker-inline-icon {
+    background-color: GrayText;
+  }
+
+  // Focus: the shadows disappear, a system outline stays.
+  .tick-tock-calendar-cell:focus-visible,
+  .tick-tock-calendar-row:focus-visible,
+  .tick-tock-calendar-nav-btn:focus-visible,
+  .tick-tock-date-picker-indicator:focus,
+  .tick-tock-date-picker-cleaner:focus-visible,
+  .tick-tock-time-picker-indicator:focus,
+  .tick-tock-time-picker-cleaner:focus-visible,
+  .tick-tock-time-picker-inline-select:focus-visible,
+  .tick-tock-time-picker-roll-cell:focus-visible,
+  .tick-tock-button:focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .tick-tock-date-picker-input-group:has(:focus-visible),
+  .tick-tock-time-picker-input-group:has(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  // Calendar states.
+  .tick-tock-calendar-row,
+  .tick-tock-calendar-cell {
+    &.tick-tock-disabled .tick-tock-calendar-cell-inner,
+    &.tick-tock-next .tick-tock-calendar-cell-inner,
+    &.tick-tock-previous .tick-tock-calendar-cell-inner {
+      color: GrayText;
+    }
+
+    &.tick-tock-range .tick-tock-calendar-cell-inner::after {
+      background: none;
+      border-block: 2px solid Highlight;
+    }
+
+    &.tick-tock-range-hover .tick-tock-calendar-cell-inner::before {
+      border-color: Highlight;
+    }
+
+    &.tick-tock-today:not(.tick-tock-selected) .tick-tock-calendar-cell-inner {
+      color: CanvasText;
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
+    }
+
+    &.tick-tock-selected:not(th, .tick-tock-next, .tick-tock-previous) .tick-tock-calendar-cell-inner {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background-color: Highlight;
+      outline: 2px solid CanvasText;
+      outline-offset: 0;
+    }
+  }
+
+  // Time rolls and selects.
+  .tick-tock-time-picker-roll-cell {
+    &.tick-tock-selected,
+    &.tick-tock-selected:hover,
+    &.tick-tock-selected:focus-visible {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background: Highlight;
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
+    }
+
+    &[aria-disabled="true"] {
+      color: GrayText;
+    }
+  }
+
+  .tick-tock-time-picker-inline-select:disabled,
+  .tick-tock-date-picker-input:disabled,
+  .tick-tock-time-picker-input:disabled {
+    color: GrayText;
+  }
+
+  // Buttons: the border shows the shape, the pressed preset uses the selection colors.
+  .tick-tock-button {
+    border-color: ButtonText;
+
+    &:disabled {
+      color: GrayText;
+      border-color: GrayText;
+    }
+
+    &[aria-pressed="true"] {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background: Highlight;
+      border-color: Highlight;
+    }
+  }
+}

@@ -1,0 +1,346 @@
+// stylelint-disable selector-max-class
+@use "functions/escape-svg" as *;
+@use "variables" as *;
+@use "mixins" as *;
+
+.tick-tock-calendar {
+  // scss-docs-start calendar-css-vars
+  --#{$prefix}calendar-table-margin: #{$calendar-table-margin};
+  --#{$prefix}calendar-table-cell-size: #{$calendar-table-cell-size};
+  --#{$prefix}calendar-nav-padding: #{$calendar-nav-padding};
+  --#{$prefix}calendar-nav-border-color: #{$calendar-nav-border-color};
+  --#{$prefix}calendar-nav-border: #{$calendar-nav-border-width} solid var(--#{$prefix}calendar-nav-border-color);
+  --#{$prefix}calendar-nav-btn-padding-x: #{$calendar-nav-btn-padding-x};
+  --#{$prefix}calendar-nav-btn-padding-y: #{$calendar-nav-btn-padding-y};
+  @include rfs($calendar-nav-btn-font-size, --#{$prefix}calendar-nav-btn-font-size);
+  --#{$prefix}calendar-nav-btn-bg: #{$calendar-nav-btn-bg};
+  --#{$prefix}calendar-nav-btn-border-width: #{$calendar-nav-btn-border-width};
+  --#{$prefix}calendar-nav-btn-border-color: #{$calendar-nav-btn-border-color};
+  --#{$prefix}calendar-nav-btn-border-radius: #{$calendar-nav-btn-border-radius};
+  --#{$prefix}calendar-nav-btn-hover-bg: #{$calendar-nav-btn-hover-bg};
+  --#{$prefix}calendar-nav-btn-hover-border-color: #{$calendar-nav-btn-hover-border-color};
+  --#{$prefix}calendar-nav-btn-focus-border-color: #{$calendar-nav-btn-focus-border-color};
+  --#{$prefix}calendar-nav-btn-focus-box-shadow: #{$calendar-nav-btn-focus-box-shadow};
+  --#{$prefix}calendar-nav-date-font-weight: #{$calendar-nav-date-font-weight};
+  --#{$prefix}calendar-nav-date-color: #{$calendar-nav-date-color};
+  --#{$prefix}calendar-nav-date-hover-color: #{$calendar-nav-date-hover-color};
+  --#{$prefix}calendar-nav-icon-width: #{$calendar-nav-icon-width};
+  --#{$prefix}calendar-nav-icon-height: #{$calendar-nav-icon-height};
+  --#{$prefix}calendar-nav-icon-double-next: #{escape-svg($calendar-nav-icon-double-next)};
+  --#{$prefix}calendar-nav-icon-double-prev: #{escape-svg($calendar-nav-icon-double-prev)};
+  --#{$prefix}calendar-nav-icon-next: #{escape-svg($calendar-nav-icon-next)};
+  --#{$prefix}calendar-nav-icon-prev: #{escape-svg($calendar-nav-icon-prev)};
+  --#{$prefix}calendar-nav-icon-color: #{$calendar-nav-icon-color};
+  --#{$prefix}calendar-nav-icon-hover-color: #{$calendar-nav-icon-hover-color};
+  --#{$prefix}calendar-cell-header-inner-font-weight: #{$calendar-cell-header-inner-font-weight};
+  --#{$prefix}calendar-cell-header-inner-color: #{$calendar-cell-header-inner-color};
+  --#{$prefix}calendar-cell-week-number-font-weight: #{$calendar-cell-week-number-font-weight};
+  --#{$prefix}calendar-cell-week-number-color: #{$calendar-cell-week-number-color};
+  --#{$prefix}calendar-cell-hover-color: #{$calendar-cell-hover-color};
+  --#{$prefix}calendar-cell-hover-bg: #{$calendar-cell-hover-bg};
+  --#{$prefix}calendar-cell-focus-box-shadow: #{$calendar-cell-focus-box-shadow};
+  --#{$prefix}calendar-cell-disabled-color: #{$calendar-cell-disabled-color};
+  --#{$prefix}calendar-cell-adjacent-color: #{$calendar-cell-adjacent-color};
+  --#{$prefix}calendar-cell-selected-color: #{$calendar-cell-selected-color};
+  --#{$prefix}calendar-cell-selected-bg: #{$calendar-cell-selected-bg};
+  --#{$prefix}calendar-cell-range-bg: #{$calendar-cell-range-bg};
+  --#{$prefix}calendar-cell-today-color: #{$calendar-cell-today-color};
+  --#{$prefix}calendar-cell-week-number-color: #{$calendar-cell-week-number-color};
+  // scss-docs-end calendar-css-vars
+
+  font-weight: initial;
+
+  table {
+    width: calc(var(--#{$prefix}calendar-table-cell-size) * 7); // stylelint-disable-line function-disallowed-list
+    margin: var(--#{$prefix}calendar-table-margin);
+
+    th,
+    td {
+      width: var(--#{$prefix}calendar-table-cell-size);
+    }
+  }
+
+  &.tick-tock-months ~ .tick-tock-time-picker,
+  &.tick-tock-years ~ .tick-tock-time-picker {
+    display: none;
+  }
+
+  @include media-breakpoint-down(sm) {
+    &:not(:first-child) .tick-tock-calendar-nav {
+      border-top: var(--#{$prefix}calendar-nav-border);
+    }
+  }
+}
+
+.tick-tock-show-week-numbers table {
+  width: calc(var(--#{$prefix}calendar-table-cell-size) * 8); // stylelint-disable-line function-disallowed-list
+}
+
+.tick-tock-calendars {
+  display: flex;
+  flex-basis: min-content;
+
+  @include media-breakpoint-down(sm) {
+    flex-wrap: wrap;
+  }
+}
+
+.tick-tock-calendar-nav {
+  display: flex;
+  align-items: baseline;
+  padding: var(--#{$prefix}calendar-nav-padding);
+  border-bottom: var(--#{$prefix}calendar-nav-border);
+}
+
+.tick-tock-calendar-nav-btn {
+  display: inline-block;
+  padding: var(--#{$prefix}calendar-nav-btn-padding-y) var(--#{$prefix}calendar-nav-btn-padding-x);
+  @include font-size(var(--#{$prefix}calendar-nav-btn-font-size));
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  background-color: var(--#{$prefix}calendar-nav-btn-bg);
+  border: var(--#{$prefix}calendar-nav-btn-border-width) solid var(--#{$prefix}calendar-nav-btn-border-color);
+  @include border-radius(var(--#{$prefix}calendar-nav-btn-border-radius));
+  @include transition($btn-transition);
+
+  &:hover {
+    background-color: var(--#{$prefix}calendar-nav-btn-hover-bg);
+    border-color: var(--#{$prefix}calendar-nav-btn-hover-border-color);
+  }
+
+  &:focus-visible {
+    border-color: var(--#{$prefix}calendar-nav-btn-focus-border-color);
+    outline: 2px solid $accent-color;
+    outline-offset: 2px;
+    box-shadow: var(--#{$prefix}calendar-nav-btn-focus-box-shadow);
+  }
+}
+
+.tick-tock-calendar-nav-date {
+  flex: 1;
+  text-align: center;
+
+  .tick-tock-calendar-nav-btn {
+    font-weight: var(--#{$prefix}calendar-nav-date-font-weight);
+    color: var(--#{$prefix}calendar-nav-date-color);
+
+    &:hover {
+      color: var(--#{$prefix}calendar-nav-date-hover-color);
+    }
+  }
+}
+
+.tick-tock-calendar-nav-icon {
+  display: block;
+  width: var(--#{$prefix}calendar-nav-icon-width);
+  height: var(--#{$prefix}calendar-nav-icon-height);
+  background-color: var(--#{$prefix}calendar-nav-icon-color);
+  @include transition(background-image .15s ease-in-out);
+
+  &:hover {
+    background-color: var(--#{$prefix}calendar-nav-icon-hover-color);
+  }
+}
+
+.tick-tock-calendar-nav-icon-double-next {
+  @include ltr-rtl-value-only("mask", var(--#{$prefix}calendar-nav-icon-double-next) no-repeat center, var(--#{$prefix}calendar-nav-icon-double-prev) no-repeat center);
+}
+
+.tick-tock-calendar-nav-icon-double-prev {
+  @include ltr-rtl-value-only("mask", var(--#{$prefix}calendar-nav-icon-double-prev) no-repeat center, var(--#{$prefix}calendar-nav-icon-double-next) no-repeat center);
+}
+
+.tick-tock-calendar-nav-icon-next {
+  @include ltr-rtl-value-only("mask", var(--#{$prefix}calendar-nav-icon-next) no-repeat center, var(--#{$prefix}calendar-nav-icon-prev) no-repeat center);
+}
+
+.tick-tock-calendar-nav-icon-prev {
+  @include ltr-rtl-value-only("mask", var(--#{$prefix}calendar-nav-icon-prev) no-repeat center, var(--#{$prefix}calendar-nav-icon-next) no-repeat center);
+}
+
+.tick-tock-calendar-header-cell-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--#{$prefix}calendar-table-cell-size);
+  font-weight: var(--#{$prefix}calendar-cell-header-inner-font-weight);
+  color: var(--#{$prefix}calendar-cell-header-inner-color);
+}
+
+.tick-tock-calendar-cell-week-number {
+  font-weight: var(--#{$prefix}calendar-cell-week-number-font-weight);
+  color: var(--#{$prefix}calendar-cell-week-number-color);
+}
+
+.tick-tock-calendar-cell-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--#{$prefix}calendar-table-cell-size);
+}
+
+.tick-tock-calendar-row,
+.tick-tock-calendar-cell {
+  text-align: center;
+
+  &.tick-tock-disabled .tick-tock-calendar-cell-inner,
+  &.tick-tock-next .tick-tock-calendar-cell-inner,
+  &.tick-tock-previous .tick-tock-calendar-cell-inner {
+    color: var(--#{$prefix}calendar-cell-disabled-color);
+    cursor: not-allowed;
+  }
+
+  &.tick-tock-range .tick-tock-calendar-cell-inner {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      content: "";
+      background: var(--#{$prefix}calendar-cell-range-bg);
+    }
+  }
+
+  &.tick-tock-range-hover .tick-tock-calendar-cell-inner {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      content: "";
+      border-top: 1px dashed var(--#{$prefix}calendar-cell-selected-bg);
+      border-bottom: 1px dashed var(--#{$prefix}calendar-cell-selected-bg);
+      @include border-radius(0);
+    }
+  }
+
+  &.tick-tock-selected:not(th, .tick-tock-next, .tick-tock-previous) .tick-tock-calendar-cell-inner {
+    color: var(--#{$prefix}calendar-cell-selected-color);
+    background-color: var(--#{$prefix}calendar-cell-selected-bg);
+  }
+
+  &.tick-tock-today:not(.tick-tock-selected) .tick-tock-calendar-cell-inner {
+    color: var(--#{$prefix}calendar-cell-today-color);
+  }
+}
+
+.tick-tock-calendar-cell {
+  padding: 1px 0;
+
+  .tick-tock-calendars:not(.tick-tock-select-week) &:not(.tick-tock-disabled, .tick-tock-next, .tick-tock-previous):hover,
+  .tick-tock-calendars:not(.tick-tock-select-week) &.tick-tock-clickable:hover {
+    .tick-tock-calendar-cell-inner {
+      color: var(--#{$prefix}calendar-cell-hover-color);
+      cursor: pointer;
+      background-color: var(--#{$prefix}calendar-cell-hover-bg);
+      @include border-radius($border-radius);
+    }
+  }
+
+  .tick-tock-calendars:not(.tick-tock-select-week) &.tick-tock-range:not(.tick-tock-range ~ *) .tick-tock-calendar-cell-inner::after {
+    @include border-start-radius($border-radius);
+  }
+
+  .tick-tock-calendars:not(.tick-tock-select-week) &.tick-tock-range:not(:has(~ .tick-tock-range)) .tick-tock-calendar-cell-inner::after {
+    @include border-end-radius($border-radius);
+  }
+
+  &.tick-tock-range-hover:first-of-type,
+  &:not(.tick-tock-range-hover) + &.tick-tock-range-hover {
+    .tick-tock-calendar-cell-inner::before {
+      border-inline-start: 1px dashed var(--#{$prefix}calendar-cell-selected-bg);
+      @include border-start-radius($border-radius);
+    }
+  }
+
+  &.tick-tock-range-hover:not(:has(~ .tick-tock-range-hover)) .tick-tock-calendar-cell-inner::before {
+    border-inline-end: 1px dashed var(--#{$prefix}calendar-cell-selected-bg);
+    @include border-end-radius($border-radius);
+  }
+
+  // stylelint-disable-next-line at-rule-no-vendor-prefix
+  @-moz-document url-prefix() {
+    .tick-tock-calendars:not(.tick-tock-select-week) &:nth-last-child(1 of .tick-tock-range),
+    .tick-tock-calendars:not(.tick-tock-select-week) &:nth-last-child(1 of .tick-tock-available) {
+      .tick-tock-calendar-cell-inner::after {
+        @include border-end-radius($border-radius);
+      }
+    }
+
+    &:nth-last-child(1 of .tick-tock-range-hover) .tick-tock-calendar-cell-inner::before {
+      border-inline-end: 1px dashed var(--#{$prefix}calendar-cell-selected-bg);
+      @include border-end-radius($border-radius);
+    }
+  }
+
+  &.tick-tock-selected:not(th) .tick-tock-calendar-cell-inner {
+    @include border-radius($border-radius);
+  }
+
+  .tick-tock-calendars:not(.tick-tock-select-week) &:focus-visible {
+    outline: 2px solid $accent-color;
+    outline-offset: 2px;
+
+    .tick-tock-calendar-cell-inner {
+      box-shadow: var(--#{$prefix}calendar-cell-focus-box-shadow);
+      @include border-radius($border-radius);
+    }
+  }
+}
+
+.tick-tock-calendar-row {
+  .tick-tock-calendars.tick-tock-select-week &:not(.tick-tock-disabled):hover,
+  .tick-tock-calendars.tick-tock-select-week &.tick-tock-clickable:hover {
+    .tick-tock-calendar-cell-inner {
+      color: var(--#{$prefix}calendar-cell-hover-color);
+      cursor: pointer;
+      background-color: var(--#{$prefix}calendar-cell-hover-bg);
+    }
+  }
+
+  .tick-tock-selected:not(th) .tick-tock-calendar-cell-inner {
+    @include border-radius($border-radius);
+  }
+
+  .tick-tock-calendar-cell:first-of-type .tick-tock-calendar-cell-inner {
+    @include border-start-radius($border-radius);
+    &::before,
+    &::after {
+      @include border-start-radius($border-radius);
+    }
+  }
+
+  .tick-tock-calendar-cell:last-of-type .tick-tock-calendar-cell-inner {
+    @include border-end-radius($border-radius);
+    &::before,
+    &::after {
+      @include border-end-radius($border-radius);
+    }
+  }
+
+  &.tick-tock-range-hover .tick-tock-calendar-cell:first-of-type .tick-tock-calendar-cell-inner::before {
+    border-inline-start: 1px dashed var(--#{$prefix}calendar-cell-selected-bg);
+  }
+
+  &.tick-tock-range-hover .tick-tock-calendar-cell:last-of-type .tick-tock-calendar-cell-inner::before {
+    border-inline-end: 1px dashed var(--#{$prefix}calendar-cell-selected-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent-color;
+    outline-offset: 2px;
+    box-shadow: var(--#{$prefix}calendar-cell-focus-box-shadow);
+    @include border-radius($border-radius);
+  }
+}
+
+// Adjacent dates in an enabled week or an explicitly selectable day remain active text.
+.tick-tock-select-week .tick-tock-calendar-row:not(.tick-tock-disabled, .tick-tock-selected) .tick-tock-calendar-cell:is(.tick-tock-next, .tick-tock-previous) .tick-tock-calendar-cell-inner,
+.tick-tock-calendar-cell.tick-tock-clickable:not(.tick-tock-disabled) .tick-tock-calendar-cell-inner {
+  color: var(--#{$prefix}calendar-cell-adjacent-color);
+  cursor: pointer;
+}

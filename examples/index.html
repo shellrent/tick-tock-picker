@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tick Tock Picker — demo</title>
+    <link rel="icon" href="data:,">
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main class="demo" id="demo">
+      <header>
+        <p class="eyebrow">@shellrent/tick-tock-picker</p>
+        <h1>Tick Tock Picker</h1>
+        <p>
+          Development demo, in Italian by default: one section for each scenario of the
+          requirements. Every section is a form: <strong>Invia</strong> (submit) shows its
+          <code>FormData</code>, which must match the text of the fields;
+          <strong>Reimposta</strong> runs the native form reset. The usage guide is in
+          <a href="../docs/usage.md">docs/usage.md</a>.
+        </p>
+        <form class="toolbar" id="settings" aria-label="Impostazioni della demo">
+          <div>
+            <label for="setting-locale">Lingua</label>
+            <select id="setting-locale" name="locale">
+              <option value="it-IT">Italiano (it-IT)</option>
+              <option value="en-US">Inglese (en-US)</option>
+              <option value="de-DE">Tedesco (de-DE)</option>
+              <option value="ar">Arabo (ar)</option>
+            </select>
+          </div>
+          <div>
+            <label for="setting-theme">Tema</label>
+            <select id="setting-theme" name="theme">
+              <option value="default">Predefinito</option>
+              <option value="default-rtl">Predefinito RTL</option>
+              <option value="bootstrap">Bootstrap</option>
+              <option value="bootstrap-rtl">Bootstrap RTL</option>
+            </select>
+          </div>
+          <div>
+            <label for="setting-scheme">Colori</label>
+            <select id="setting-scheme" name="scheme">
+              <option value="light">Chiari</option>
+              <option value="dark">Scuri</option>
+              <option value="auto">Come il sistema</option>
+            </select>
+          </div>
+        </form>
+        <nav aria-label="Scenari"><ol id="index"></ol></nav>
+      </header>
+      <div id="scenarios"></div>
+    </main>
+  </body>
+</html>

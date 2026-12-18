@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation and demos
+    url: https://tick-tock-picker.shellrent.dev/
+    about: The usage guide, the option reference and live demos of every component.
+  - name: Security vulnerability
+    url: https://github.com/shellrent/tick-tock-picker/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.

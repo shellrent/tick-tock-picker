@@ -1,0 +1,162 @@
+{
+  "name": "@shellrent/tick-tock-picker",
+  "version": "1.0.0-rc.0",
+  "private": false,
+  "description": "Framework-independent date, date range and time pickers in plain JavaScript, without jQuery.",
+  "author": "Tobia Zanarella",
+  "license": "MIT",
+  "keywords": [
+    "datepicker",
+    "date-picker",
+    "daterangepicker",
+    "date-range-picker",
+    "timepicker",
+    "time-picker",
+    "calendar",
+    "javascript",
+    "vanilla-js",
+    "scss"
+  ],
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "start": "npm run dev",
+    "dev": "vite --config vite.config.mjs",
+    "build": "node build/build.mjs",
+    "build:js": "node build/javascript.mjs",
+    "build:css": "node build/styles.mjs",
+    "lint": "npm run lint:js && npm run lint:css && npm run lint:dead",
+    "lint:js": "eslint . --max-warnings 0",
+    "lint:css": "stylelint \"scss/**/*.scss\" \"examples/**/*.css\" \".vitepress/theme/*.css\"",
+    "lint:dead": "knip --no-progress",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:browser": "npm run build && playwright test --project=chromium",
+    "test:browser:all": "npm run build && playwright test",
+    "test:browser:time-zones": "npm run build && playwright test --project=chromium-utc --project=chromium-new-york --project=chromium-kolkata",
+    "check": "npm run lint && npm test && npm run build && npm run test:types && npm run test:package && npm run test:integrations && playwright test --project=chromium",
+    "prepack": "npm run build",
+    "test:types": "tsc -p tests/types/tsconfig.json && tsc -p tests/types/tsconfig.bundler.json",
+    "test:package": "node tests/package/check.mjs",
+    "test:integrations": "npm run test:integrations:build && playwright test --config playwright.integrations.config.mjs",
+    "test:integrations:build": "node tests/integrations/check.mjs",
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview --port 4185",
+    "test:site": "npm run docs:build && playwright test --config playwright.site.config.mjs"
+  },
+  "main": "dist/js/tick-tock-picker.cjs",
+  "module": "dist/js/tick-tock-picker.esm.mjs",
+  "style": "dist/css/tick-tock-picker.css",
+  "sass": "scss/tick-tock-picker.scss",
+  "files": [
+    "dist/",
+    "scss/**/*.scss",
+    "docs/*.md",
+    "CHANGELOG.md",
+    "!docs/ai-project-context.md"
+  ],
+  "peerDependencies": {
+    "@popperjs/core": "^2.11.8",
+    "jquery": "^3.7.1 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.64.1",
+    "@popperjs/core": "^2.11.8",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-terser": "^1.0.2",
+    "@types/jquery": "^4.0.1",
+    "@vitest/coverage-v8": "^4.1.12",
+    "alpinejs": "^3.17.5",
+    "autoprefixer": "^10.6.1",
+    "cssnano": "^9.9.0",
+    "eslint": "^10.13.0",
+    "globals": "^17.13.0",
+    "jquery": "^4.0.0",
+    "jquery3": "npm:jquery@^3.7.1",
+    "knip": "^6.47.0",
+    "next": "^16.4.6",
+    "postcss": "^8.5.30",
+    "postcss-scss": "^4.0.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rollup": "^4.62.3",
+    "sass": "^1.106.1",
+    "stylelint": "^17.16.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitepress": "^1.6.4",
+    "vitest": "^4.1.10"
+  },
+  "browserslist": [
+    "defaults",
+    "not IE 11"
+  ],
+  "types": "dist/types/index.d.cts",
+  "exports": {
+    ".": {
+      "sass": "./scss/tick-tock-picker.scss",
+      "import": {
+        "types": "./dist/types/index.d.mts",
+        "default": "./dist/js/tick-tock-picker.esm.mjs"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/js/tick-tock-picker.cjs"
+      }
+    },
+    "./jquery": {
+      "import": {
+        "types": "./dist/types/jquery.d.mts",
+        "default": "./dist/js/tick-tock-picker.jquery.esm.mjs"
+      },
+      "require": {
+        "types": "./dist/types/jquery.d.cts",
+        "default": "./dist/js/tick-tock-picker.jquery.cjs"
+      }
+    },
+    "./css": {
+      "types": "./dist/types/style.d.ts",
+      "default": "./dist/css/tick-tock-picker.css"
+    },
+    "./css/rtl": {
+      "types": "./dist/types/style.d.ts",
+      "default": "./dist/css/tick-tock-picker.rtl.css"
+    },
+    "./css/bootstrap": {
+      "types": "./dist/types/style.d.ts",
+      "default": "./dist/css/themes/bootstrap/tick-tock-picker.css"
+    },
+    "./css/bootstrap/rtl": {
+      "types": "./dist/types/style.d.ts",
+      "default": "./dist/css/themes/bootstrap/tick-tock-picker.rtl.css"
+    },
+    "./dist/css/*.css": {
+      "types": "./dist/types/style.d.ts",
+      "default": "./dist/css/*.css"
+    },
+    "./dist/js/*.js": "./dist/js/*.js",
+    "./scss/*": "./scss/*",
+    "./package.json": "./package.json"
+  },
+  "peerDependenciesMeta": {
+    "jquery": {
+      "optional": true
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shellrent/tick-tock-picker.git"
+  },
+  "homepage": "https://tick-tock-picker.shellrent.dev/",
+  "bugs": {
+    "url": "https://github.com/shellrent/tick-tock-picker/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
