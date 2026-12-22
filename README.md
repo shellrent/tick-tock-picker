@@ -206,8 +206,11 @@ The browser time zones beyond the default `Europe/Rome` are Playwright projects
 | --- | --- |
 | `identity`, `component-contract`, `distribution` | Namespace, configuration, events, instances and distributed formats |
 | `values`, `lifecycle` | Parsing in the pickers, constraints, sessions, reset/update and release of resources |
+| `range-selection`, `time-range`, `time-zone` | Active endpoint, `maxRange` and presets; `TimeRangePicker`; the browser of each project runs in its time zone |
+| `validity`, `clicked-node` | `getValidity()` and `validityChange`; the clicked element kept in the document inside a menu that closes on an outside click |
 | `styles`, `smoke` | CSS artifacts, tokens, themes, coexistence with the host; the demo and the `FormData` of every scenario |
 | `data-api`, `usage-docs` | `init(root)`, initialization at `DOMContentLoaded`, document listeners; the examples of the usage guide run in the browser |
+| `jquery` | The optional adapter with real jQuery 3 and 4 |
 | `accessibility` | Names, roles, grids, keyboard, focus, Tab, localization and axe |
 | `forms` | Submit before the debounce, confirmation, native reset, `FormData` and labels |
 | `responsive` | Resize, pending text, viewports from 320 px, simulated touch and RTL |
