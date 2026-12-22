@@ -3,7 +3,7 @@ import { DatePicker, DateRangePicker, TimeRangePicker } from '../../js/index.esm
 import Calendar from '../../js/src/calendar.js'
 import { formatDuration } from '../../js/src/util/labels.js'
 import { PlainDate, PlainTime } from '../../js/src/util/plain-date.js'
-import { isRangeTooLong, isRangeValueAllowed, normalizeCalendarConfig, rangeEndLimit } from '../../js/src/util/value-validation.js'
+import { isRangeReversed, isRangeTooLong, isRangeValueAllowed, normalizeCalendarConfig, rangeEndLimit } from '../../js/src/util/value-validation.js'
 
 // Range selection rules (#21) without a DOM: the browser suite range-selection.spec.js
 // covers clicks, hover, presets and messages in the three time zones.
@@ -49,6 +49,18 @@ describe('maxRange of the date pickers', () => {
     expect(isRangeTooLong(day('2026-01-02'), day('2026-01-01'), config({ maxRange: 1 }))).toBe(false)
     expect(rangeEndLimit(null, config({ maxRange: 1 }), day('2030-01-01'))).toBeNull()
     expect(rangeEndLimit(day('2026-01-01'), config({}), day('2030-01-01'))).toBeNull()
+  })
+
+  it('reports the order only when both endpoints are allowed on their own (GH-14)', () => {
+    const options = config({ minDate: '2026-01-05', disabledDates: ['2026-01-10'], maxRange: 3 })
+    expect(isRangeReversed(day('2026-01-20'), day('2026-01-12'), options)).toBe(true)
+    // A disabled day between the endpoints does not hide the order.
+    expect(isRangeReversed(day('2026-01-20'), day('2026-01-08'), options)).toBe(true)
+    for (const [start, end] of [['2026-01-20', '2026-01-04'], ['2026-01-20', '2026-01-10'], ['2026-01-12', '2026-01-12'], ['2026-01-12', '2026-01-20']]) {
+      expect(isRangeReversed(day(start), day(end), options)).toBe(false)
+    }
+    expect(isRangeReversed(day('2026-01-20'), null, options)).toBe(false)
+    expect(isRangeReversed(day('2026-01-20'), day('2026-01-12'), config({ range: false }))).toBe(false)
   })
 
   it.each([0, -1, 1.5, '7'])('rejects maxRange %j with a TypeError', maxRange => {

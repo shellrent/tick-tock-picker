@@ -3,8 +3,8 @@ import { bindInputAccessibility, createFeedback, createIconButton, showValidatio
 import { compileFormat, formatValue, getTimeFormatOfLayout, parseValue } from './util/format.js'
 import { PlainDate, PlainDateTime, PlainTime } from './util/plain-date.js'
 import {
-  describeDateValue, eventDateValue, isDateValueAllowed, isRangeTooLong, isRangeValueAllowed, normalizeDateValue,
-  normalizeCalendarConfig, sameValue, toCalendarDate
+  describeDateValue, eventDateValue, isDateValueAllowed, isRangeReversed, isRangeTooLong, isRangeValueAllowed,
+  normalizeDateValue, normalizeCalendarConfig, sameValue, toCalendarDate
 } from './util/value-validation.js'
 import { offeredClocks } from './util/time.js'
 import { today } from './util/calendar.js'
@@ -699,15 +699,26 @@ class DateRangePicker extends PickerComponent {
     const incomplete = this._config.range && Boolean(state.start) !== Boolean(state.end)
     const dates = [state.start, state.end]
     const readable = !state.unreadable.some(Boolean)
-    const unavailable = isRangeTooLong(state.start, state.end, this._config) ? this._rangeTooLongMessage() : this._label('unavailableDate')
     const messages = state.inputs.map((input, index) => this._config.disabled ? '' :
       state.unreadable[index] ? this._formatMessage('invalidDate') :
-        readable && !state.acceptable ? unavailable :
+        readable && !state.acceptable ? this._unavailableMessage(state.start, state.end) :
           !dates[index] && this._config.required ? this._label('requiredDate') :
             incomplete && !dates[index] ? this._label('incompleteRange') : '')
     showValidation(this, messages)
     this._setValidationState(!messages.some(Boolean))
     return state.acceptable
+  }
+
+  // Why readable values are not accepted: the length (#21), the order alone (GH-14) or the
+  // other constraints. On the same day only the times are in the wrong order.
+  _unavailableMessage(start, end) {
+    if (isRangeTooLong(start, end, this._config)) {
+      return this._rangeTooLongMessage()
+    }
+    if (isRangeReversed(start, end, this._config)) {
+      return this._label(sameValue(toCalendarDate(start), toCalendarDate(end)) ? 'timeRangeReversed' : 'rangeReversed')
+    }
+    return this._label('unavailableDate')
   }
 
   // The message of a range longer than maxRange, with the maximum length (#21).

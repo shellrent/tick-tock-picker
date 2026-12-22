@@ -52,7 +52,7 @@ new DateRangePicker('#range', { ranges: { Week: ['2026-10-01 09:00:00', '2026-10
 new DateRangePicker('#range', { format: 'd/m/Y H.i' })
 // Presets computed from today, maxRange and disabled days inside the range (#21).
 new DateRangePicker('#range', {
-  maxRange: 7, allowDisabledInRange: true, labels: { rangeTooLong: 'Al massimo {max}.', invalidDate: 'Formato atteso: {format}.', unavailableDate: 'Non disponibile.' },
+  maxRange: 7, allowDisabledInRange: true, labels: { rangeTooLong: 'Al massimo {max}.', rangeReversed: 'Date invertite.', timeRangeReversed: 'Orari invertiti.', invalidDate: 'Formato atteso: {format}.', unavailableDate: 'Non disponibile.' },
   ranges: {
     'Ultimi 7 giorni': today => [today.add({ days: -6 }), today],
     'Mese scorso': today => [today.add({ months: -1 })?.startOf('month') ?? null, today.add({ months: -1 })?.endOf('month') ?? null],

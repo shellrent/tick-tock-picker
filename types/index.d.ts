@@ -116,12 +116,14 @@ export interface Labels {
   cancel: string; confirm: string; today: string
   /** Shown for a text that cannot be read: {format} is replaced by an example in the display format. */
   invalidDate: string; invalidTime: string
-  /** Shown for a readable value outside the constraints (bounds, disabled dates, offered times, order). */
+  /** Shown for a readable value outside the constraints (bounds, disabled dates, offered times). */
   unavailableDate: string; unavailableTime: string
   requiredDate: string; requiredTime: string
   incompleteRange: string; incompleteTimeRange: string
   /** Shown for a range longer than maxRange: {max} is replaced by the maximum length in words. */
   rangeTooLong: string
+  /** Shown when only the order of the endpoints is wrong; the time label also for two times of the same day. */
+  rangeReversed: string; timeRangeReversed: string
   resetBlocked: string; format: string; keyboardHelp: string
 }
 export interface CommonOptions {

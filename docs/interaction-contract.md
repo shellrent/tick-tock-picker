@@ -154,7 +154,8 @@ localized errors are linked to the fields through `aria-invalid`, `aria-errormes
 and descriptions; the feedback uses a status region. The last valid model stays
 intact during wrong typing. A partial range is usable during
 selection but blocks OK and submit, even with `required: false`. A range longer
-than `maxRange` is invalid with the `rangeTooLong` message (#21).
+than `maxRange` is invalid with the `rangeTooLong` message (#21), one whose end is before
+its start with `rangeReversed` or `timeRangeReversed` (GH-14).
 
 **Messages and `required` (#19).** `required` is `false` for fields created by the picker;
 with existing inputs the default is their `required` attribute. A required, empty field
@@ -163,8 +164,16 @@ required. Text that cannot be read in the format makes only its own
 field invalid, with `invalidDate`/`invalidTime`: the `{format}` placeholder becomes an example
 in the display format ("Inserisci una data valida, per esempio 23/11/2006.",
 "… per esempio 2006-W47." for weeks). A readable but disallowed value (limits,
-disabled dates, times not offered, endpoint order) marks all fields with
-`unavailableDate`/`unavailableTime`, or `rangeTooLong`. Tests in
+disabled dates, times not offered) marks all fields with
+`unavailableDate`/`unavailableTime`, or `rangeTooLong`.
+
+**Endpoint order (GH-14).** When both endpoints are allowed on their own and the end is
+before the start, all fields get `rangeReversed` ("La data di fine non può precedere quella
+di inizio."), for every selection type. Two times of the same day in a DateRangePicker
+with a time, and the TimeRangePicker without `allowOvernight`, get `timeRangeReversed`
+("L’orario di fine non può precedere quello di inizio."); with `allowOvernight` an
+earlier end is on the next day and is not an error. If an endpoint is also outside the
+limits, disabled or not offered, `unavailableDate`/`unavailableTime` prevails. Tests in
 [forms.spec.js](../tests/browser/forms.spec.js) and [values.spec.js](../tests/browser/values.spec.js).
 
 **Range selection (#21).** The same rules apply to days, days with
@@ -242,7 +251,7 @@ the previous one entirely. The normalized dictionary is a copy.
 | `hours`, `minutes`, `seconds`, `meridiem` | Time components |
 | `cancel`, `confirm`, `today` | Buttons |
 | `invalidDate`, `invalidTime` | Unreadable text, with the `{format}` placeholder for the example |
-| `unavailableDate`, `unavailableTime`, `requiredDate`, `requiredTime`, `incompleteRange`, `incompleteTimeRange`, `rangeTooLong`, `resetBlocked` | Errors and warnings (`rangeTooLong` with the `{max}` placeholder) |
+| `unavailableDate`, `unavailableTime`, `requiredDate`, `requiredTime`, `incompleteRange`, `incompleteTimeRange`, `rangeTooLong`, `rangeReversed`, `timeRangeReversed`, `resetBlocked` | Errors and warnings (`rangeTooLong` with the `{max}` placeholder) |
 | `format` | Format description, with the `{format}` placeholder |
 | `keyboardHelp` | Grid navigation instructions |
 

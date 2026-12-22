@@ -550,6 +550,13 @@ class TimeRangePicker extends PickerComponent {
       rangeSeconds(start, end) > config.maxRange.toSecondOfDay()
   }
 
+  // Both times are allowed on their own and only their order is wrong (GH-14): never with
+  // allowOvernight, where an earlier end is on the next day.
+  _isReversed(start, end) {
+    return Boolean(!this._config.allowOvernight && start && end) && PlainTime.compare(start, end) > 0 &&
+      isTimeValueAllowed(start, this._config) && isTimeValueAllowed(end, this._config)
+  }
+
   // An end earlier than the start (allowOvernight) is on the next day; equal times are a null range.
   _isOvernight() {
     return Boolean(this._config.allowOvernight && this._startTime && this._endTime && PlainTime.compare(this._endTime, this._startTime) < 0)
@@ -606,7 +613,7 @@ class TimeRangePicker extends PickerComponent {
     const max = this._config.maxRange
     const unavailable = this._isTooLong(state.start, state.end) ?
       this._label('rangeTooLong').replace('{max}', formatDuration(this._config.locale, [['hour', max.hour], ['minute', max.minute], ['second', max.second]])) :
-      this._label('unavailableTime')
+      this._label(this._isReversed(state.start, state.end) ? 'timeRangeReversed' : 'unavailableTime')
     const messages = state.inputs.map((input, index) => this._config.disabled ? '' :
       state.unreadable[index] ? this._formatMessage('invalidTime') :
         readable && !state.acceptable ? unavailable :
