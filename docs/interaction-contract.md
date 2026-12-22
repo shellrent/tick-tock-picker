@@ -123,6 +123,27 @@ or position of the generic button. If the control cannot be recovered, it uses t
 or the first available control. Previous DOM
 references are still not part of the public API.
 
+## Clicks and containers
+
+**The clicked element stays in the document (GH-16).** A menu, dropdown or popover that
+contains the picker often closes when it does not contain `event.target`. For every click
+inside the popup or a standalone Calendar, `event.target` stays in the document, inside the
+same popup, until the click has finished its propagation, and the click reaches `document`:
+days and periods, navigation, month and year views, presets, footer buttons, time controls,
+also when the application calls `update()` in a value event.
+
+The view is redrawn at once, as before; only the fragment that held the clicked element is
+put back after the new view, with `display: none` and `data-tick-tock-leaving`, and removed
+in the following task. A microtask is not enough: with a real click it runs between one
+listener and the next. The fields of the fragment are disabled, so they are neither
+submitted nor validated; the picker does not read it as its own view. Another redraw during
+the same click keeps it after the newest view. `dispose()` removes it at once: after a
+`dispose()` during the click the host is clean and the target is no longer in the document.
+
+The clear button is not removed by its own click and, as before, stops its propagation so
+that it does not open the popup. Tests in
+[clicked-node.spec.js](../tests/browser/clicked-node.spec.js).
+
 ## Forms and validation
 
 Field names keep the existing precedence: `name`/`startName`,

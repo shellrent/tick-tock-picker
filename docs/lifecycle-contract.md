@@ -168,6 +168,7 @@ of the new mode. Events listened to on the host stay registered.
 | [resource-scope.js](../js/src/util/resource-scope.js) | Exact listeners and timers owned by a single view |
 | [form-controller.js](../js/src/util/form-controller.js) | Native association, submit, FormData and reset |
 | [focus-state.js](../js/src/util/focus-state.js) | Capturing and restoring focus during rebuilds |
+| [clicked-node.js](../js/src/util/clicked-node.js) | The clicked element kept in the document until its click has finished (GH-16) |
 | [host.js](../js/src/util/host.js) | Host classes and attributes modified by the component |
 | [event-handler.js](../js/src/dom/event-handler.js) | WeakMap registry of listeners, with namespace isolation |
 

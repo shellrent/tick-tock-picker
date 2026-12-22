@@ -824,6 +824,11 @@ Disabled days remain reachable with the arrow keys and announce that they are
 unavailable. If an external button opens the popup in a `click` handler, stop the click's
 propagation before `show()`, otherwise the click is treated as an outside click.
 
+The picker can live inside a menu, dropdown or popover that closes on an outside click: the
+element clicked in the popup stays in the document, inside the popup, until the click has
+finished, also when the calendar is redrawn. With `container` the popup is outside the menu:
+in that case the menu must also accept the clicks inside the container.
+
 ## Customization
 
 ### CSS tokens
