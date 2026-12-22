@@ -86,7 +86,7 @@
     "react-dom": "^19.3.1",
     "rollup": "^4.71.0",
     "sass": "^1.109.0",
-    "stylelint": "^17.16.0",
+    "stylelint": "^18.2.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",
     "vitepress": "^1.6.4",
