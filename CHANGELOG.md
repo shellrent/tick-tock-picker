@@ -10,6 +10,10 @@ All notable changes to `@shellrent/tick-tock-picker`. The format follows
 
 ### Added
 
+- `getValidity()` method and `validityChange` event in all the pickers: an application that
+  does not submit a form can know whether the visible text is the value and why it is not,
+  with a `reason` that does not depend on the language and, in a range, the endpoint
+  (GH-15).
 - `rangeReversed` and `timeRangeReversed` labels: a typed range that ends before it starts
   now says so, instead of the generic `unavailableDate`/`unavailableTime` message, when
   the order is the only problem (GH-14). An application that customizes those two labels

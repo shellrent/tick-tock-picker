@@ -157,6 +157,7 @@ class TimeRangePicker extends PickerComponent {
     this._renderView(this._config, this._resetValue)
     this._invalidPrefill = prefill?.invalid ? prefill.texts : null
     this._showInvalidPrefill()
+    this._initializeValidity()
   }
 
   // Getters
@@ -607,22 +608,39 @@ class TimeRangePicker extends PickerComponent {
   // the constraint message on every field for a readable value that is not allowed.
   _validateInputs() {
     const state = this._getInputState()
+    const errors = this._fieldErrors(state)
+    showValidation(this, errors)
+    this._element.classList.toggle(CLASS_NAME_IS_INVALID, errors.some(Boolean))
+    this._element.classList.toggle(CLASS_NAME_IS_VALID, !errors.some(Boolean))
+    return state.acceptable
+  }
+
+  // The reason (GH-15) and the message of each field, or null.
+  _fieldErrors(state) {
     const values = [state.start, state.end]
     const incomplete = Boolean(state.start) !== Boolean(state.end)
     const readable = !state.unreadable.some(Boolean)
-    const max = this._config.maxRange
-    const unavailable = this._isTooLong(state.start, state.end) ?
-      this._label('rangeTooLong').replace('{max}', formatDuration(this._config.locale, [['hour', max.hour], ['minute', max.minute], ['second', max.second]])) :
-      this._label(this._isReversed(state.start, state.end) ? 'timeRangeReversed' : 'unavailableTime')
-    const messages = state.inputs.map((input, index) => this._config.disabled ? '' :
-      state.unreadable[index] ? this._formatMessage('invalidTime') :
-        readable && !state.acceptable ? unavailable :
-          !values[index] && this._config.required ? this._label('requiredTime') :
-            incomplete && !values[index] ? this._label('incompleteTimeRange') : '')
-    showValidation(this, messages)
-    this._element.classList.toggle(CLASS_NAME_IS_INVALID, messages.some(Boolean))
-    this._element.classList.toggle(CLASS_NAME_IS_VALID, !messages.some(Boolean))
-    return state.acceptable
+    return state.inputs.map((input, index) => this._config.disabled ? null :
+      state.unreadable[index] ? { reason: 'unreadable', message: this._formatMessage('invalidTime') } :
+        readable && !state.acceptable ? this._rejection(state.start, state.end) :
+          !values[index] && this._config.required ? { reason: 'required', message: this._label('requiredTime') } :
+            incomplete && !values[index] ? { reason: 'incomplete', message: this._label('incompleteTimeRange') } : null)
+  }
+
+  _isPending(state) {
+    return state.acceptable && (!sameTime(state.start, this._startTime) || !sameTime(state.end, this._endTime))
+  }
+
+  // Why readable times are not accepted: the length (#21), the order alone (GH-14) or the
+  // times offered.
+  _rejection(start, end) {
+    if (this._isTooLong(start, end)) {
+      const max = this._config.maxRange
+      const duration = formatDuration(this._config.locale, [['hour', max.hour], ['minute', max.minute], ['second', max.second]])
+      return { reason: 'tooLong', message: this._label('rangeTooLong').replace('{max}', duration) }
+    }
+    return this._isReversed(start, end) ? { reason: 'reversed', message: this._label('timeRangeReversed') } :
+      { reason: 'unavailable', message: this._label('unavailableTime') }
   }
 
   // OK and submit adopt the pending text; an optional range is confirmed only complete or empty.

@@ -7,6 +7,9 @@ import { captureFocus, restoreFocus } from './util/focus-state.js'
 import { adoptInput, attachInput, findInputs, originalAttributes, releaseInput } from './util/adopted-inputs.js'
 import { listenOutside } from './data-api.js'
 
+// Validity of one field, or of the whole picker (GH-15): `error` is { reason, message } or null.
+const describeError = error => ({ valid: !error, reason: error?.reason ?? null, message: error?.message ?? '' })
+
 // Shared popup sessions. Value representation and validation remain in each picker.
 export default class PickerComponent extends BaseComponent {
   constructor(element, config) {
@@ -131,6 +134,65 @@ export default class PickerComponent extends BaseComponent {
       next?.focus()
     }
   }
+  /**
+   * The validity of the visible text (GH-15), computed when it is read: `reason` is a key
+   * that does not depend on the language, `pending` tells an accepted text that is not the
+   * value yet (inputOnChangeDelay). A range also describes each endpoint. null after dispose.
+   */
+  getValidity() {
+    if (!this._element) {
+      return null
+    }
+    // The callbacks of a new view run while its fields do not exist yet.
+    if (this._rendering) {
+      return this._validity ? { ...JSON.parse(this._validity), pending: false } : null
+    }
+    const state = this._getInputState()
+    return { ...this._describeValidity(state), pending: this._isPending(state) }
+  }
+
+  _describeValidity(state) {
+    const errors = this._fieldErrors(state)
+    return {
+      ...describeError(errors.find(Boolean)),
+      ...(this.constructor.NAME.endsWith('range-picker') && { start: describeError(errors[0]), end: describeError(errors[1]) })
+    }
+  }
+
+  // The state at creation is only readable: the event tells the changes from there.
+  _initializeValidity() {
+    this._validity = JSON.stringify(this._describeValidity(this._getInputState()))
+  }
+
+  // One event for each operation, after its value events: a calendar click may set two
+  // endpoints and a reset may empty the fields before it writes the text of the server.
+  _queueValidity() {
+    if (this._validityQueued) {
+      return
+    }
+    this._validityQueued = true
+    queueMicrotask(() => {
+      if (!this._element) {
+        return
+      }
+      this._validityQueued = false
+      const state = this._getInputState()
+      const validity = this._describeValidity(state)
+      const key = JSON.stringify(validity)
+      // A text that becomes valid is notified when it is adopted as the value.
+      if (key === this._validity || (validity.valid && this._isPending(state))) {
+        return
+      }
+      this._validity = key
+      EventHandler.trigger(this._eventTarget(), this.constructor.eventName('validityChange'), validity)
+    })
+  }
+
+  _renderView(config, state) {
+    super._renderView(config, state)
+    this._queueValidity()
+  }
+
   toggle() {
     return this._isShown() ? this._dismiss('toggle') : this.show()
   }

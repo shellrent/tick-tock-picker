@@ -313,7 +313,28 @@ export interface TimeRangePickerOptions {
   variant?: 'roll' | 'select'
 }
 
-declare class Picker<Options> {
+/** Why a text is not accepted (GH-15): a key that does not depend on the language. */
+export type ValidityReason = 'unreadable' | 'unavailable' | 'tooLong' | 'reversed' | 'required' | 'incomplete'
+export interface FieldValidity {
+  readonly valid: boolean
+  /** null when valid. */
+  readonly reason: ValidityReason | null
+  /** The localized message shown by the field, or an empty string. */
+  readonly message: string
+}
+/** The validity of the visible text (GH-15); in a range, the first endpoint with an error. */
+export interface Validity extends FieldValidity {
+  /** True while an accepted text is not the value yet (inputOnChangeDelay). */
+  readonly pending: boolean
+}
+export interface RangeValidity extends Validity {
+  readonly start: FieldValidity
+  readonly end: FieldValidity
+}
+
+declare class Picker<Options, PickerValidity extends Validity = Validity> {
+  /** The validity of the visible text at this moment; null after dispose (GH-15). */
+  getValidity(): PickerValidity | null
   show(): boolean
   hide(reason?: string): boolean
   toggle(): boolean
@@ -338,7 +359,7 @@ export class DatePicker extends Picker<DatePickerOptions> {
   static eventName<Name extends string>(name: Name): `${Name}.tick-tock.date-picker`
 }
 
-export class DateRangePicker extends Picker<DateRangePickerOptions> {
+export class DateRangePicker extends Picker<DateRangePickerOptions, RangeValidity> {
   constructor(element: PickerElement, options?: DateRangePickerOptions)
   static readonly NAME: 'date-range-picker'
   static readonly DATA_KEY: 'tick-tock.date-range-picker'
@@ -364,7 +385,7 @@ export class TimePicker extends Picker<TimePickerOptions> {
   static eventName<Name extends string>(name: Name): `${Name}.tick-tock.time-picker`
 }
 
-export class TimeRangePicker extends Picker<TimeRangePickerOptions> {
+export class TimeRangePicker extends Picker<TimeRangePickerOptions, RangeValidity> {
   constructor(element: PickerElement, options?: TimeRangePickerOptions)
   static readonly NAME: 'time-range-picker'
   static readonly DATA_KEY: 'tick-tock.time-range-picker'
@@ -421,6 +442,12 @@ export function format(value: PlainDateTimeLike | PlainTimeLike, pattern: string
 export function parse(text: string, pattern: string, locale?: string): PlainDate | PlainDateTime | PlainTime | null
 
 export interface LifecycleEvent extends Event { readonly reason: string }
+/** The validity of the visible text changed (GH-15). */
+export interface ValidityChangeEvent extends Event, FieldValidity {}
+export interface RangeValidityChangeEvent extends ValidityChangeEvent {
+  readonly start: FieldValidity
+  readonly end: FieldValidity
+}
 /** The visible (and submitted) text, the technical value and the plain value of a selection. */
 export interface DateValueFields {
   readonly value: string
@@ -482,6 +509,8 @@ type PopupEventName = 'show' | 'shown' | 'hide' | 'hidden'
 type SelectionEventName = 'confirm' | 'cancel'
 export type PickerEventMap = {
   [Name in `${PopupEventName}.tick-tock.${'date-picker' | 'date-range-picker' | 'time-picker' | 'time-range-picker'}`]: LifecycleEvent
+} & { [Name in `validityChange.tick-tock.${'date-picker' | 'time-picker'}`]: ValidityChangeEvent
+} & { [Name in `validityChange.tick-tock.${'date-range-picker' | 'time-range-picker'}`]: RangeValidityChangeEvent
 } & { [Name in `${SelectionEventName}.tick-tock.date-picker`]: DateSelectionEvent
 } & { [Name in `${SelectionEventName}.tick-tock.date-range-picker`]: RangeSelectionEvent
 } & { [Name in `${SelectionEventName}.tick-tock.time-picker`]: TimeSelectionEvent

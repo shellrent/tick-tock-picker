@@ -17,7 +17,7 @@ export default defineConfig({
       // suites, which do not contribute here. The thresholds sit just below the
       // current values to catch regressions and are raised over time. The 90% target
       // applies to the unit and browser coverage merged together (#31).
-      thresholds: { statements: 40, branches: 41, functions: 45, lines: 39 }
+      thresholds: { statements: 41, branches: 44, functions: 48, lines: 40 }
     }
   }
 })

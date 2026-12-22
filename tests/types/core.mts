@@ -1,6 +1,6 @@
 import {
   Calendar, DatePicker, DateRangePicker, TimePicker, TimeRangePicker, PlainDate, PlainDateTime, PlainTime, format, init, parse,
-  type DateValue, type DatePickerOptions
+  type DateValue, type DatePickerOptions, type RangeValidity, type ValidityReason
 } from '@shellrent/tick-tock-picker'
 import '@shellrent/tick-tock-picker/css'
 import '@shellrent/tick-tock-picker/css/rtl'
@@ -78,6 +78,23 @@ host.addEventListener(TimeRangePicker.eventName('confirm'), event => {
   void [start, event.end.plain?.hour, event.overnight, event.reason]
 })
 range.update({ endTime: null })
+// Validity of the typed text (GH-15).
+const validity: RangeValidity | null = range.getValidity()
+const endReason: ValidityReason | null | undefined = validity?.end.reason
+const pendingText: boolean | undefined = picker.getValidity()?.pending
+// @ts-expect-error A single picker has no endpoints.
+picker.getValidity()?.start
+host.addEventListener(DateRangePicker.eventName('validityChange'), event => {
+  const reversed: boolean = !event.valid && event.reason === 'reversed'
+  const message: string = event.end.message || event.message
+  void [reversed, message]
+})
+host.addEventListener(TimePicker.eventName('validityChange'), event => {
+  const reason: ValidityReason | null = event.reason
+  // @ts-expect-error The event is sent when the text is adopted: only the method has pending.
+  void [reason, event.pending]
+})
+void [endReason, pendingText]
 // @ts-expect-error A time range has no date options.
 new TimeRangePicker(host, { startDate: '2026-10-23' })
 // @ts-expect-error Numeric timestamps are not TimePicker values.
