@@ -112,6 +112,11 @@ translated the documentation into English, replaced the previous CI with GitHub
 Actions (`.github/workflows/`) and the release with npm trusted publishing, and added
 the documentation site. The component did not change.
 
+`overrides` in `package.json` gives VitePress 1.6.4 the version 6.4.6 of Vite, accepted by
+its Vue plugin: the 5.x it asks for has known vulnerabilities in its development server
+and no fix. Remove it when a stable VitePress uses a fixed Vite. It concerns only the
+site: the project itself uses Vite 8, and the package does not contain it.
+
 The browser suites run in Europe/Rome in Chromium, Firefox and WebKit, and the value,
 form, session and requirement suites also in `UTC`, `America/New_York` and
 `Asia/Kolkata` (Chromium). The functional requirements in

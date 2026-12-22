@@ -92,6 +92,11 @@
     "vitepress": "^1.6.4",
     "vitest": "^4.1.10"
   },
+  "overrides": {
+    "vitepress": {
+      "vite": "^6.4.6"
+    }
+  },
   "browserslist": [
     "defaults",
     "not IE 11"
