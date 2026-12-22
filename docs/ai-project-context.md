@@ -108,7 +108,9 @@ of the tag run, because a trusted publisher can only be configured on a package 
 exists; staging it also left the deprecated `0.0.0-stage` placeholder on npm. `1.0.1`,
 with the same component, is the first version published by the release workflow with
 trusted publishing and provenance: from then on every version follows the
-[release flow](distribution-contract.md#release-flow).
+[release flow](distribution-contract.md#release-flow). Version `1.1.0` (2026-12-22) adds
+the message for a reversed range (GH-14), `getValidity()` with `validityChange` (GH-15)
+and the clicked element kept in the document (GH-16).
 
 The move to GitHub (2026-12-18) renamed the package to `@shellrent/tick-tock-picker`,
 translated the documentation into English, replaced the previous CI with GitHub

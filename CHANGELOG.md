@@ -8,6 +8,8 @@ All notable changes to `@shellrent/tick-tock-picker`. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
 ### Added
 
 - `getValidity()` method and `validityChange` event in all the pickers: an application that
@@ -133,6 +135,7 @@ First release candidate, distributed privately.
 - Requirement matrix and time zones in the browser suite (#4).
 - Manual publication from release tags (#5).
 
-[Unreleased]: https://github.com/shellrent/tick-tock-picker/compare/v1.0.1...main
+[Unreleased]: https://github.com/shellrent/tick-tock-picker/compare/v1.1.0...main
+[1.1.0]: https://github.com/shellrent/tick-tock-picker/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/shellrent/tick-tock-picker/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/shellrent/tick-tock-picker/releases/tag/v1.0.0
