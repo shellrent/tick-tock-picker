@@ -173,7 +173,11 @@ di inizio."), for every selection type. Two times of the same day in a DateRange
 with a time, and the TimeRangePicker without `allowOvernight`, get `timeRangeReversed`
 ("L’orario di fine non può precedere quello di inizio."); with `allowOvernight` an
 earlier end is on the next day and is not an error. If an endpoint is also outside the
-limits, disabled or not offered, `unavailableDate`/`unavailableTime` prevails. Tests in
+limits, disabled or not offered, `unavailableDate`/`unavailableTime` prevails.
+
+**Outside a form (GH-15).** The same errors can be read with `getValidity()` and followed
+with `validityChange`, with a `reason` that does not depend on the language: see the
+[value contract](value-contract.md#validity-of-the-visible-text). Tests in
 [forms.spec.js](../tests/browser/forms.spec.js) and [values.spec.js](../tests/browser/values.spec.js).
 
 **Range selection (#21).** The same rules apply to days, days with

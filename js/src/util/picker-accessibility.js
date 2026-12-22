@@ -57,7 +57,9 @@ export const bindInputAccessibility = picker => {
   }
 }
 
-export const showValidation = (picker, messages) => {
+// Shows the errors of the fields ({ reason, message } or null) and notifies the change.
+export const showValidation = (picker, errors) => {
+  const messages = errors.map(error => error?.message ?? '')
   const inputs = picker._inputs()
   const error = messages.find(Boolean) || ''
   for (const [index, input] of inputs.entries()) {
@@ -73,4 +75,5 @@ export const showValidation = (picker, messages) => {
     picker._timePickerBody.setAttribute('aria-describedby', `${picker._formatHelp.id} ${picker._feedback.id}`)
   }
   picker._popper?.update()
+  picker._queueValidity()
 }

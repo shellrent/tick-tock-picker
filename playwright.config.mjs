@@ -10,7 +10,7 @@ export const timeZoneProjects = [
   { name: 'chromium-kolkata', timezoneId: 'Asia/Kolkata' }
 ]
 
-const timeZoneSuites = /(values|forms|lifecycle|time-zone|time-range|range-selection|requirements\/.*)\.spec\.js$/
+const timeZoneSuites = /(values|validity|forms|lifecycle|time-zone|time-range|range-selection|requirements\/.*)\.spec\.js$/
 
 const reporter = process.env.CI ?
   [['list'], ['junit', { outputFile: process.env.PLAYWRIGHT_JUNIT_OUTPUT_FILE || 'test-results/junit/browser.xml' }]] :
