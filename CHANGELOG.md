@@ -8,6 +8,13 @@ All notable changes to `@shellrent/tick-tock-picker`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `rangeReversed` and `timeRangeReversed` labels: a typed range that ends before it starts
+  now says so, instead of the generic `unavailableDate`/`unavailableTime` message, when
+  the order is the only problem (GH-14). An application that customizes those two labels
+  may want to customize the new ones too.
+
 ## [1.0.1] - 2026-12-18
 
 The component is the same as in 1.0.0.

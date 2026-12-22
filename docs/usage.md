@@ -583,6 +583,7 @@ to the embedded calendars and time controls:
 | `unavailableDate`, `unavailableTime` | Readable value outside the constraints |
 | `requiredDate`, `requiredTime`, `incompleteRange`, `incompleteTimeRange` | Empty required field, or range with only one endpoint |
 | `rangeTooLong` | Range longer than `maxRange`; `{max}` becomes the maximum length |
+| `rangeReversed`, `timeRangeReversed` | End before the start: dates or periods, and times (also two times of the same day) |
 | `resetBlocked`, `format`, `keyboardHelp` | Form reset prevented, format description (`{format}`), keyboard instructions |
 
 <!-- smoke -->

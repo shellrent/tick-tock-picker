@@ -365,10 +365,10 @@ test.describe('required and validation messages (#19)', () => {
     await expect(range.nth(1)).toHaveJSProperty('validationMessage', '')
     await expect(page.locator('#range').getByRole('status')).toHaveText('Inserisci una data valida, per esempio 23 nov 2006.')
     expect(await page.evaluate(() => String(window.pickers[0]._startDate))).toBe('2026-12-01')
-    // A readable value outside the constraints marks both fields with the constraint message.
+    // A readable value that is not accepted marks both fields with the reason (GH-14).
     await range.first().fill('09 dic 2026')
-    await expect(range.nth(1)).toHaveJSProperty('validationMessage', 'La data o l’intervallo non è disponibile.')
-    await expect(range.first()).toHaveJSProperty('validationMessage', 'La data o l’intervallo non è disponibile.')
+    await expect(range.nth(1)).toHaveJSProperty('validationMessage', 'La data di fine non può precedere quella di inizio.')
+    await expect(range.first()).toHaveJSProperty('validationMessage', 'La data di fine non può precedere quella di inizio.')
     await page.locator('#week input').fill('2026-45')
     await expect(page.locator('#week input')).toHaveJSProperty('validationMessage', 'Expected format: 2006-W47.')
     const times = page.locator('#times input')
@@ -376,6 +376,75 @@ test.describe('required and validation messages (#19)', () => {
     await expect(times.nth(1)).toHaveJSProperty('validationMessage', 'Inserisci un orario valido, per esempio 17:45.')
     await expect(times.first()).toHaveJSProperty('validationMessage', '')
     await times.nth(1).fill('08:00')
-    await expect(times.nth(1)).toHaveJSProperty('validationMessage', 'L’orario o l’intervallo non è disponibile.')
+    await expect(times.nth(1)).toHaveJSProperty('validationMessage', 'L’orario di fine non può precedere quello di inizio.')
+  })
+})
+
+test.describe('a typed range that ends before it starts (GH-14)', () => {
+  const fields = page => page.locator('#picker input:not(.tick-tock-date-picker-input-preview)')
+  const expectMessage = async (page, message) => {
+    for (const index of [0, 1]) {
+      await expect(fields(page).nth(index)).toHaveJSProperty('validationMessage', message)
+    }
+    await expect(page.locator('#picker').getByRole('status')).toHaveText(message)
+  }
+  const dates = { it: 'La data di fine non può precedere quella di inizio.', en: 'The end date must not be before the start date.' }
+  const times = { it: 'L’orario di fine non può precedere quello di inizio.', en: 'The end time must not be before the start time.' }
+  const unavailable = 'La data o l’intervallo non è disponibile.'
+
+  for (const [name, config, typed, message] of [
+    ['days', { format: 'd/m/Y' }, ['30/06/2026', '01/03/2026'], dates.it],
+    ['days in English', { format: 'd/m/Y', locale: 'en-GB' }, ['30/06/2026', '01/03/2026'], dates.en],
+    ['weeks', { selectionType: 'week' }, ['2026-W45', '2026-W44'], dates.it],
+    ['months', { selectionType: 'month' }, ['2026-06', '2026-03'], dates.it],
+    ['quarters', { selectionType: 'quarter' }, ['2026-Q4', '2026-Q1'], dates.it],
+    ['years', { selectionType: 'year' }, ['2027', '2026'], dates.it],
+    ['days with a time', { format: 'd/m/Y H:i' }, ['30/06/2026 08:00', '01/03/2026 10:00'], dates.it],
+    ['times of the same day', { format: 'd/m/Y H:i' }, ['30/06/2026 10:00', '30/06/2026 09:00'], times.it],
+    ['custom labels', { labels: { rangeReversed: 'Date invertite.' } }, ['30/06/2026', '01/03/2026'], 'Date invertite.']
+  ]) {
+    test(`the message names the order: ${name}`, async ({ page }) => {
+      await create(page, 'DateRangePicker', config)
+      await fields(page).nth(0).fill(typed[0])
+      await fields(page).nth(1).fill(typed[1])
+      await expectMessage(page, message)
+    })
+  }
+
+  test('OK and submit stay blocked and the last valid range is kept', async ({ page }) => {
+    await create(page, 'DateRangePicker', { startDate: '2026-10-20', endDate: '2026-10-23', footer: true, inputOnChangeDelay: 30 })
+    await fields(page).nth(1).click()
+    await fields(page).nth(1).fill('19/10/2026')
+    await expectMessage(page, dates.it)
+    const result = await page.evaluate(() => {
+      const confirmed = window.picker.confirm()
+      document.getElementById('form').requestSubmit()
+      return { confirmed, submissions: window.submissions, range: [String(window.picker._startDate), String(window.picker._endDate)] }
+    })
+    expect(result).toEqual({ confirmed: false, submissions: [], range: ['2026-10-20', '2026-10-23'] })
+    await fields(page).nth(1).fill('20/10/2026')
+    await expect(fields(page).nth(1)).toHaveJSProperty('validationMessage', '')
+  })
+
+  test('limits and disabled dates prevail over the order', async ({ page }) => {
+    await create(page, 'DateRangePicker', { minDate: '2026-10-05', disabledDates: ['2026-10-12'], startDate: '2026-10-20', endDate: '2026-10-23' })
+    for (const [text, message] of [['04/10/2026', unavailable], ['12/10/2026', unavailable], ['13/10/2026', dates.it]]) {
+      await fields(page).nth(1).fill(text)
+      await expectMessage(page, message)
+    }
+  })
+
+  test('a TimeRangePicker names the order only without allowOvernight', async ({ page }) => {
+    await create(page, 'TimeRangePicker', { format: 'H:i', minutes: [0, 30], startTime: '10:00:00', endTime: '12:00:00' })
+    await fields(page).nth(1).fill('09:00')
+    await expectMessage(page, times.it)
+    await fields(page).nth(1).fill('09:10')
+    await expectMessage(page, 'L’orario o l’intervallo non è disponibile.')
+    await page.evaluate(() => window.picker.update({ locale: 'en-GB' }))
+    await fields(page).nth(1).fill('09:00')
+    await expectMessage(page, times.en)
+    await page.evaluate(() => window.picker.update({ allowOvernight: true }))
+    await fields(page).nth(1).fill('09:00')
+    await expect(fields(page).nth(1)).toHaveJSProperty('validationMessage', '')
   })
 })
