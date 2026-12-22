@@ -90,6 +90,8 @@ test('the demos follow the dark mode and are disposed when the page is left', as
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.locator('.VPNavBar').getByRole('link', { name: 'Guide' }).click()
   await expect(page).toHaveURL(/\/docs\/usage$/)
+  // The router changes the address before it loads the page: wait for the new page.
+  await expect(page.getByRole('heading', { level: 1, name: 'Usage guide' })).toBeVisible()
   expect(await page.evaluate(() => ({
     pickers: document.querySelectorAll('[class*="tick-tock-"]').length,
     dialogs: document.querySelectorAll('[role="dialog"]').length
