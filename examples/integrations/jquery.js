@@ -9,7 +9,9 @@ host.on(DatePicker.eventName('confirm'), event => {
   $('#value').text(event.date instanceof Date ? event.date.toLocaleDateString('it-IT') : event.date ?? '')
 })
 $('#booking').on('submit', event => event.preventDefault())
-if (import.meta.hot) import.meta.hot.dispose(() => {
+// A statement that starts with `import.meta` is a syntax error for CodeQL.
+const hot = import.meta.hot
+if (hot) hot.dispose(() => {
   host.off(DatePicker.EVENT_KEY)
   host.tickTockDatePicker('dispose')
 })
