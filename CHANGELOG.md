@@ -19,6 +19,13 @@ All notable changes to `@shellrent/tick-tock-picker`. The format follows
   the order is the only problem (GH-14). An application that customizes those two labels
   may want to customize the new ones too.
 
+### Fixed
+
+- The element clicked inside the popup or a Calendar stays in the document until its click
+  has finished: a menu, dropdown or popover that contains the picker and closes on an
+  outside click no longer closes while the user browses the months or selects a value
+  (GH-16).
+
 ## [1.0.1] - 2026-12-18
 
 The component is the same as in 1.0.0.

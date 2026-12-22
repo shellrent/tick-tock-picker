@@ -9,6 +9,7 @@ import Manipulator from './dom/manipulator.js'
 import SelectorEngine from './dom/selector-engine.js'
 import { DefaultAllowlist, escapeHtml, sanitizeHtml } from './util/sanitizer.js'
 import { getUID, isRTL } from './util/index.js'
+import { LEAVING_SELECTOR } from './util/clicked-node.js'
 import { PlainDate } from './util/plain-date.js'
 import {
   createGroupsInArray,
@@ -63,6 +64,8 @@ const SELECTOR_BTN_NEXT = '.tick-tock-button-next'
 const SELECTOR_BTN_PREV = '.tick-tock-button-prev'
 const SELECTOR_BTN_YEAR = '.tick-tock-button-year'
 const SELECTOR_CALENDAR = '.tick-tock-calendar'
+// The panels of the current view, without the one kept until its click has finished (GH-16).
+const SELECTOR_CURRENT_CALENDAR = `${SELECTOR_CALENDAR}:not(${LEAVING_SELECTOR})`
 const SELECTOR_CALENDAR_CELL = '.tick-tock-calendar-cell'
 const SELECTOR_CALENDAR_CELL_CLICKABLE = `${SELECTOR_CALENDAR_CELL}[data-tick-tock-focusable]`
 const SELECTOR_CALENDAR_ROW = '.tick-tock-calendar-row'
@@ -815,7 +818,7 @@ class Calendar extends BaseComponent {
 
   _updateClassNamesAndAriaLabels() {
     const weekly = this._config.selectionType === 'week' && this._view === 'days'
-    const cells = this._element.querySelectorAll('tbody td[data-tick-tock-date]')
+    const cells = this._element.querySelectorAll(`${SELECTOR_CURRENT_CALENDAR} tbody td[data-tick-tock-date]`)
     for (const cell of cells) {
       const date = PlainDate.from(cell.getAttribute('data-tick-tock-date'))
       const panel = cell.closest(SELECTOR_CALENDAR)
@@ -843,7 +846,7 @@ class Calendar extends BaseComponent {
         cell.setAttribute('data-tick-tock-focusable', '')
       } else cell.removeAttribute('data-tick-tock-focusable')
     }
-    for (const row of this._element.querySelectorAll(SELECTOR_CALENDAR_ROW)) {
+    for (const row of this._element.querySelectorAll(`${SELECTOR_CURRENT_CALENDAR} ${SELECTOR_CALENDAR_ROW}`)) {
       row.tabIndex = -1
       if (!weekly) {
         row.removeAttribute('data-tick-tock-focusable')
@@ -857,7 +860,7 @@ class Calendar extends BaseComponent {
       row.setAttribute('aria-selected', String(Boolean(attributes.ariaSelected || row.classList.contains('tick-tock-range'))))
       row.setAttribute('aria-label', `${label(this._config, 'week')} ${periodValue(date, 'week')}`)
     }
-    for (const table of this._element.querySelectorAll('table')) {
+    for (const table of this._element.querySelectorAll(`${SELECTOR_CURRENT_CALENDAR} table`)) {
       const candidates = [...table.querySelectorAll('[data-tick-tock-focusable]')]
       const focused = this._focusedDate && candidates.find(cell => this._getDate(cell).equals(this._focusedDate))
       const selected = candidates.find(cell => cell.getAttribute('aria-selected') === 'true' && cell.getAttribute('aria-disabled') !== 'true')

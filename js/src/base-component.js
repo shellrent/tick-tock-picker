@@ -11,6 +11,7 @@ import HostState from './util/host.js'
 import ResourceScope from './util/resource-scope.js'
 import VERSION from './version.js'
 import { getElement, getUID } from './util/index.js'
+import { clickedWithin, keepClicked, trackClicks } from './util/clicked-node.js'
 
 /**
  * Class definition
@@ -40,6 +41,7 @@ class BaseComponent extends Config {
     this._scope = null
     this._hostState = null
     this._viewNodes = []
+    this._leaving = null
     this._rendering = false
   }
 
@@ -75,6 +77,7 @@ class BaseComponent extends Config {
     const previous = { ...this }
     const element = this._element
     const initial = !this._scope
+    const clicked = clickedWithin([element, this._menu])
     const shown = !initial && this._isShown?.()
     const hadFocus = element.contains(document.activeElement) || this._menu?.contains(document.activeElement)
     const focus = hadFocus ? this._captureFocus?.() : null
@@ -86,6 +89,7 @@ class BaseComponent extends Config {
       this._config = config
       this._scope = new ResourceScope()
       this._viewNodes = []
+      this._leaving = null
       this._popper = null
       this._focustrap = null
       this._prepareView(state)
@@ -116,7 +120,12 @@ class BaseComponent extends Config {
       this._config.container.append(this._menu)
     }
     this._applyHostState()
+    // Before the listeners of the view: the delegated ones also run while capturing.
+    trackClicks(this._scope, new Set([element, this._menu].filter(Boolean)))
     this._bindView()
+    if (clicked) {
+      this._keepClicked(clicked)
+    }
     if (shown && this._isPopup() && !this._config.disabled) {
       this._resizePopup?.()
       this._setShown(true)
@@ -134,6 +143,17 @@ class BaseComponent extends Config {
     }
   }
 
+  // Kept until the task after the click, or until dispose (GH-16).
+  _keepClicked(clicked) {
+    this._leaving = keepClicked(clicked, this._element, this._menu ?? this._element)
+    if (this._leaving) {
+      this._scope.timeout(() => {
+        this._leaving.remove()
+        this._leaving = null
+      }, 0)
+    }
+  }
+
   _releaseView() {
     this._scope?.dispose()
     this._focustrap?.deactivate(false)
@@ -142,6 +162,8 @@ class BaseComponent extends Config {
     for (const node of this._viewNodes || []) {
       node.remove()
     }
+    this._leaving?.remove()
+    this._leaving = null
   }
 
   _isPopup() {
