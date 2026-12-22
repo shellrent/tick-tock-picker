@@ -32,7 +32,7 @@ export async function buildStyles() {
           stylesheet.prepend(postcss.parse(banner(), { from: path.join(root, 'tick-tock-banner.css') }).first)
         } },
         autoprefixer(),
-        ...(minify ? [cssnano({ preset: 'default' })] : [])
+        ...(minify ? [cssnano()] : [])
       ]).process(compiled.css, {
         // Sass already maps its real sources. Unmapped CSS belongs to this virtual intermediate.
         from: source.replace(/\.scss$/, '.sass.css'),
