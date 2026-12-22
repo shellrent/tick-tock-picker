@@ -178,6 +178,7 @@ class TimePicker extends PickerComponent {
     this._renderView(this._config, { time: this._resetValue })
     this._invalidPrefill = invalid ? text : null
     this._showInvalidPrefill()
+    this._initializeValidity()
   }
 
   _showInvalidPrefill() {
@@ -829,17 +830,35 @@ class TimePicker extends PickerComponent {
     return footerEl
   }
 
-  _validateInput() {
-    const text = this._input.value.trim()
-    const time = this._parseTime(text)
+  // An inline picker without a field has no text to validate: its time is always the value.
+  _getInputState() {
+    const text = this._input?.value.trim()
+    const time = this._input ? this._parseTime(text) : this._time
     const readable = !text || time !== null
-    const acceptable = readable && isTimeValueAllowed(time, this._config)
-    const message = this._config.disabled ? '' : !readable ? this._formatMessage('invalidTime') :
-      !acceptable ? this._label('unavailableTime') : !time && this._config.required ? this._label('requiredTime') : ''
-    showValidation(this, [message])
-    this._element.classList.toggle(CLASS_NAME_IS_INVALID, Boolean(message))
-    this._element.classList.toggle(CLASS_NAME_IS_VALID, !message)
-    return acceptable
+    return { time, readable, acceptable: readable && isTimeValueAllowed(time, this._config) }
+  }
+
+  _validateInput() {
+    const state = this._getInputState()
+    const [error] = this._fieldErrors(state)
+    showValidation(this, [error])
+    this._element.classList.toggle(CLASS_NAME_IS_INVALID, Boolean(error))
+    this._element.classList.toggle(CLASS_NAME_IS_VALID, !error)
+    return state.acceptable
+  }
+
+  // The reason (GH-15) and the message of the field, or null.
+  _fieldErrors({ time, readable, acceptable }) {
+    if (!this._input || this._config.disabled) {
+      return [null]
+    }
+    return [!readable ? { reason: 'unreadable', message: this._formatMessage('invalidTime') } :
+      !acceptable ? { reason: 'unavailable', message: this._label('unavailableTime') } :
+        !time && this._config.required ? { reason: 'required', message: this._label('requiredTime') } : null]
+  }
+
+  _isPending(state) {
+    return state.acceptable && !sameTime(state.time, this._time)
   }
 
   _emitChangeEvent(time) {

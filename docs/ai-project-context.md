@@ -54,6 +54,9 @@ contracts.
 | Existing inputs | The pickers can enhance `<input>` elements already in the page; prefilling comes from the `value` written by the server | #11, #16 | One `<input>` or the two inputs of a container; attributes and labels kept; `value` read with `format` as initial selection and reset value; given back with `dispose()` |
 | `required` | With existing inputs the attribute decides; with generated inputs the default is `false` | #19 | In a range both fields. Unreadable text shows an example in the format (`invalidDate`/`invalidTime`); a readable value outside the constraints `unavailableDate`/`unavailableTime` |
 | Ranges | `allowDisabledInRange` (default `false`), optional `maxRange`, presets computed from today; a selection is never cancelled silently | #21 | Active segment rules, periods beyond the limit disabled while the "to" is chosen, `maxRange` in periods (an `H:i:s` duration in the TimeRangePicker) with the `rangeTooLong` message, presets as pairs or functions of today, disabled outside the constraints and with `aria-pressed` |
+| Endpoint order | A range that ends before it starts has its own message when the order is the only problem; limits, disabled dates and times not offered keep `unavailableDate`/`unavailableTime` | GH-14 | `rangeReversed` for days and periods; `timeRangeReversed` for two times of the same day and for the TimeRangePicker without `allowOvernight` |
+| Validity of the text | `getValidity()` and `validityChange` expose the errors of the fields with stable reasons. The state at creation is only readable. While typing, an error is notified at once and the return to valid only when the text becomes the value. `pending` is only in the method. The `invalid` option stays visual | GH-15 | One source, `_fieldErrors`, for messages, native validity and reasons; one event per operation, queued in a microtask. With jQuery the event arrives through the adapter, the method is read from the instance |
+| Clicked element | The element clicked in the popup or in a Calendar stays in the document until its click has finished: the view is redrawn at once and the old fragment is removed in the following task, instead of updating the cells in place. `dispose()` during the click removes it at once. The clear button keeps stopping its click. With `container` the application's menu must also accept the clicks inside the container | GH-16 | Applied once in `BaseComponent` with `util/clicked-node.js`; the fragment is hidden, marked `data-tick-tock-leaving` and its fields are disabled |
 | Time ranges | `TimeRangePicker` component with the `allowOvernight` option | #16, #21 | Two segments in one field, two inline TimePickers in the popup, `overnight` in events, existing inputs, jQuery plugin, `maxRange` |
 | HTML attributes | An empty attribute means the option is present (`true` for booleans); an invalid `data-tick-tock-config` is an error; JSON with `%` stays JSON. Aligned with Super Select before 1.0.0, because it would be a breaking change afterwards | #30 | `normalizeData` keeps `''` and tries `JSON.parse` before the encoded form, `Config` translates the empty attribute from the type in `DefaultType`, `Manipulator.getJsonAttribute` throws a `TypeError` |
 | API | `init(root)`, initialization at `DOMContentLoaded`, exports of `Calendar`, `format`/`parse` and `Plain*` | #24 | `init(root)` without duplicates, initialization at `DOMContentLoaded` (or at once on an already parsed document) with the `data-tick-tock-no-auto-init` opt-out, a single `click`/`keyup` document listener from the first instance, exports in ESM, CommonJS and `window.tickTockPicker` |
@@ -105,12 +108,19 @@ of the tag run, because a trusted publisher can only be configured on a package 
 exists; staging it also left the deprecated `0.0.0-stage` placeholder on npm. `1.0.1`,
 with the same component, is the first version published by the release workflow with
 trusted publishing and provenance: from then on every version follows the
-[release flow](distribution-contract.md#release-flow).
+[release flow](distribution-contract.md#release-flow). Version `1.1.0` (2026-12-22) adds
+the message for a reversed range (GH-14), `getValidity()` with `validityChange` (GH-15)
+and the clicked element kept in the document (GH-16).
 
 The move to GitHub (2026-12-18) renamed the package to `@shellrent/tick-tock-picker`,
 translated the documentation into English, replaced the previous CI with GitHub
 Actions (`.github/workflows/`) and the release with npm trusted publishing, and added
 the documentation site. The component did not change.
+
+`overrides` in `package.json` gives VitePress 1.6.4 the version 6.4.6 of Vite, accepted by
+its Vue plugin: the 5.x it asks for has known vulnerabilities in its development server
+and no fix. Remove it when a stable VitePress uses a fixed Vite. It concerns only the
+site: the project itself uses Vite 8, and the package does not contain it.
 
 The browser suites run in Europe/Rome in Chromium, Firefox and WebKit, and the value,
 form, session and requirement suites also in `UTC`, `America/New_York` and

@@ -1,7 +1,9 @@
+import { LEAVING_SELECTOR } from './clicked-node.js'
+
 const nodes = (host, menu, selector) => [...new Set([
   ...(host.matches(selector) ? [host] : []), ...host.querySelectorAll(selector),
   ...(menu && !host.contains(menu) ? menu.querySelectorAll(selector) : [])
-])]
+])].filter(node => !node.closest(LEAVING_SELECTOR))
 const dateValue = element => (element.matches('[data-tick-tock-date]') ? element : element.querySelector('[data-tick-tock-date]'))?.getAttribute('data-tick-tock-date')
 const navigation = ['double-prev', 'prev', 'month', 'year', 'next', 'double-next']
 

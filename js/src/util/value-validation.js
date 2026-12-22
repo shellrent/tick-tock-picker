@@ -93,6 +93,10 @@ const rangeLength = (start, end, type) => periodIndex(toCalendarDate(end), type)
 export const isRangeTooLong = (start, end, config) => Boolean(config.range && config.maxRange && start && end) &&
   compareValues(start, end) <= 0 && rangeLength(start, end, config.selectionType) > config.maxRange
 
+/** True when both endpoints are allowed on their own and only their order is wrong (GH-14). */
+export const isRangeReversed = (start, end, config) => Boolean(config.range && start && end) &&
+  compareValues(start, end) > 0 && isDateValueAllowed(start, config) && isDateValueAllowed(end, config)
+
 export const isRangeValueAllowed = (start, end, config) => {
   if (!isDateValueAllowed(start, config) || !isDateValueAllowed(end, config)) {
     return false

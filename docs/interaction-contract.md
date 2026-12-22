@@ -123,6 +123,27 @@ or position of the generic button. If the control cannot be recovered, it uses t
 or the first available control. Previous DOM
 references are still not part of the public API.
 
+## Clicks and containers
+
+**The clicked element stays in the document (GH-16).** A menu, dropdown or popover that
+contains the picker often closes when it does not contain `event.target`. For every click
+inside the popup or a standalone Calendar, `event.target` stays in the document, inside the
+same popup, until the click has finished its propagation, and the click reaches `document`:
+days and periods, navigation, month and year views, presets, footer buttons, time controls,
+also when the application calls `update()` in a value event.
+
+The view is redrawn at once, as before; only the fragment that held the clicked element is
+put back after the new view, with `display: none` and `data-tick-tock-leaving`, and removed
+in the following task. A microtask is not enough: with a real click it runs between one
+listener and the next. The fields of the fragment are disabled, so they are neither
+submitted nor validated; the picker does not read it as its own view. Another redraw during
+the same click keeps it after the newest view. `dispose()` removes it at once: after a
+`dispose()` during the click the host is clean and the target is no longer in the document.
+
+The clear button is not removed by its own click and, as before, stops its propagation so
+that it does not open the popup. Tests in
+[clicked-node.spec.js](../tests/browser/clicked-node.spec.js).
+
 ## Forms and validation
 
 Field names keep the existing precedence: `name`/`startName`,
@@ -154,7 +175,8 @@ localized errors are linked to the fields through `aria-invalid`, `aria-errormes
 and descriptions; the feedback uses a status region. The last valid model stays
 intact during wrong typing. A partial range is usable during
 selection but blocks OK and submit, even with `required: false`. A range longer
-than `maxRange` is invalid with the `rangeTooLong` message (#21).
+than `maxRange` is invalid with the `rangeTooLong` message (#21), one whose end is before
+its start with `rangeReversed` or `timeRangeReversed` (GH-14).
 
 **Messages and `required` (#19).** `required` is `false` for fields created by the picker;
 with existing inputs the default is their `required` attribute. A required, empty field
@@ -163,8 +185,20 @@ required. Text that cannot be read in the format makes only its own
 field invalid, with `invalidDate`/`invalidTime`: the `{format}` placeholder becomes an example
 in the display format ("Inserisci una data valida, per esempio 23/11/2006.",
 "… per esempio 2006-W47." for weeks). A readable but disallowed value (limits,
-disabled dates, times not offered, endpoint order) marks all fields with
-`unavailableDate`/`unavailableTime`, or `rangeTooLong`. Tests in
+disabled dates, times not offered) marks all fields with
+`unavailableDate`/`unavailableTime`, or `rangeTooLong`.
+
+**Endpoint order (GH-14).** When both endpoints are allowed on their own and the end is
+before the start, all fields get `rangeReversed` ("La data di fine non può precedere quella
+di inizio."), for every selection type. Two times of the same day in a DateRangePicker
+with a time, and the TimeRangePicker without `allowOvernight`, get `timeRangeReversed`
+("L’orario di fine non può precedere quello di inizio."); with `allowOvernight` an
+earlier end is on the next day and is not an error. If an endpoint is also outside the
+limits, disabled or not offered, `unavailableDate`/`unavailableTime` prevails.
+
+**Outside a form (GH-15).** The same errors can be read with `getValidity()` and followed
+with `validityChange`, with a `reason` that does not depend on the language: see the
+[value contract](value-contract.md#validity-of-the-visible-text). Tests in
 [forms.spec.js](../tests/browser/forms.spec.js) and [values.spec.js](../tests/browser/values.spec.js).
 
 **Range selection (#21).** The same rules apply to days, days with
@@ -242,7 +276,7 @@ the previous one entirely. The normalized dictionary is a copy.
 | `hours`, `minutes`, `seconds`, `meridiem` | Time components |
 | `cancel`, `confirm`, `today` | Buttons |
 | `invalidDate`, `invalidTime` | Unreadable text, with the `{format}` placeholder for the example |
-| `unavailableDate`, `unavailableTime`, `requiredDate`, `requiredTime`, `incompleteRange`, `incompleteTimeRange`, `rangeTooLong`, `resetBlocked` | Errors and warnings (`rangeTooLong` with the `{max}` placeholder) |
+| `unavailableDate`, `unavailableTime`, `requiredDate`, `requiredTime`, `incompleteRange`, `incompleteTimeRange`, `rangeTooLong`, `rangeReversed`, `timeRangeReversed`, `resetBlocked` | Errors and warnings (`rangeTooLong` with the `{max}` placeholder) |
 | `format` | Format description, with the `{format}` placeholder |
 | `keyboardHelp` | Grid navigation instructions |
 

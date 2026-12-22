@@ -583,6 +583,7 @@ to the embedded calendars and time controls:
 | `unavailableDate`, `unavailableTime` | Readable value outside the constraints |
 | `requiredDate`, `requiredTime`, `incompleteRange`, `incompleteTimeRange` | Empty required field, or range with only one endpoint |
 | `rangeTooLong` | Range longer than `maxRange`; `{max}` becomes the maximum length |
+| `rangeReversed`, `timeRangeReversed` | End before the start: dates or periods, and times (also two times of the same day) |
 | `resetBlocked`, `format`, `keyboardHelp` | Form reset prevented, format description (`{format}`), keyboard instructions |
 
 <!-- smoke -->
@@ -611,11 +612,12 @@ new DatePicker(host, {
 | `clear()` | Clears the selection (`null`) |
 | `reset()` | Returns to the configured value, or to the `value` rendered by the server in adopted inputs |
 | `update(options)` | Changes some options while keeping the others and the valid selection; an invalid update is rejected without touching the picker |
+| `getValidity()` | Validity of the visible text: see [Validity of the typed text](#validity-of-the-typed-text) |
 | `dispose()` | Destroys the picker and returns adopted inputs to how they were |
 | `Component.eventName(name)` | Full name of an event, for example `dateChange.tick-tock.date-picker` |
 
-Methods return `true` when they perform the action and `false` when it does not apply
-(for example `show()` on a popup that is already open). The inline TimePicker has no
+The other methods return `true` when they perform the action and `false` when it does not
+apply (for example `show()` on a popup that is already open). The inline TimePicker has no
 popup: `show`, `hide`, `toggle`, `confirm` and `cancel` return `false`. Calendar only has
 `update(options)`, `refresh()` and `dispose()`. Call `dispose()` when the application
 removes the picker (React cleanup, Alpine `destroy`).
@@ -628,6 +630,7 @@ the DOM. The data is in properties of the event, not in `event.detail`:
 | Component | Event | Properties |
 | --- | --- | --- |
 | All pickers | `show`, `shown`, `hide`, `hidden` | `reason`; `show` and `hide` can be canceled with `preventDefault()` |
+| All pickers | `validityChange` | `valid`, `reason`, `message`; in the range pickers also `start` and `end` |
 | DatePicker | `dateChange`, `confirm`, `cancel` | `date`, `value`, `technicalValue`, `plain` (and `reason` in `confirm`/`cancel`) |
 | DateRangePicker | `startDateChange`, `endDateChange` | `date`, `value`, `technicalValue`, `plain` of the changed endpoint |
 | DateRangePicker | `confirm`, `cancel` | `startDate`, `endDate`, `start`, `end` (with `value`, `technicalValue`, `plain`), `reason` |
@@ -664,6 +667,61 @@ element.addEventListener(DateRangePicker.eventName('show'), event => {
 })
 picker.update({ startDate: '2026-12-01', endDate: '2026-12-07' })
 ```
+
+### Validity of the typed text
+
+A text that is not accepted stays in the field, but the value does not change and no value
+event is sent. A form is protected by the native validation; an application that applies
+the values with JavaScript (filters, dashboards, live search) uses `getValidity()` and the
+`validityChange` event:
+
+| Property | Content |
+| --- | --- |
+| `valid` | `true` when there is no error |
+| `reason` | `null`, or a key that does not depend on the language |
+| `message` | The localized message shown by the field, or `''` |
+| `start`, `end` | Only in DateRangePicker and TimeRangePicker: `valid`, `reason` and `message` of each endpoint. The main properties are those of the first endpoint with an error |
+| `pending` | Only in `getValidity()`: `true` while an accepted text is not the value yet (`inputOnChangeDelay`) |
+
+| `reason` | When |
+| --- | --- |
+| `unreadable` | The text does not match the format |
+| `unavailable` | Limits, disabled dates or times not offered |
+| `tooLong` | Range longer than `maxRange` |
+| `reversed` | Range that ends before it starts |
+| `required` | Required field left empty |
+| `incomplete` | Range with only one endpoint; the endpoint present is already the value |
+
+<!-- smoke -->
+```html
+<div id="filter-range"></div>
+<button type="button" id="filter-apply">Apply</button>
+```
+
+```js
+import { DateRangePicker } from '@shellrent/tick-tock-picker'
+
+const host = document.getElementById('filter-range')
+const applyButton = document.getElementById('filter-apply')
+const filter = new DateRangePicker(host, { locale: 'en-GB', format: 'd/m/Y' })
+host.addEventListener(DateRangePicker.eventName('validityChange'), event => {
+  applyButton.disabled = !event.valid
+})
+applyButton.disabled = !filter.getValidity().valid // the initial state sends no event
+```
+
+- The event is sent when one of its properties changes, whatever the cause (typing,
+  selection, `clear()`, `reset()`, `update()`, form reset, Cancel), once per operation and
+  after its value events; it is asynchronous (a microtask), not on every key press.
+- While typing, an error is notified at once. When a wrong text becomes valid, the event
+  arrives when the text becomes the value, after `inputOnChangeDelay`. A valid text that
+  replaces another valid one sends only the value event: check `pending`, or use
+  `inputOnChangeDelay: 0`, if the application can read the value in the meantime.
+- `clear()` also removes a wrong text when the value was already empty.
+- A disabled picker is always valid, and so is an inline TimePicker without `name`, which
+  has no field. The `invalid` and `valid` options are only visual and do not count.
+- After `dispose()`, `getValidity()` returns `null`. With jQuery read it from the instance:
+  `DatePicker.getInstance(element).getValidity()`.
 
 ### With jQuery
 
@@ -765,6 +823,11 @@ closes the popup.
 Disabled days remain reachable with the arrow keys and announce that they are
 unavailable. If an external button opens the popup in a `click` handler, stop the click's
 propagation before `show()`, otherwise the click is treated as an outside click.
+
+The picker can live inside a menu, dropdown or popover that closes on an outside click: the
+element clicked in the popup stays in the document, inside the popup, until the click has
+finished, also when the calendar is redrawn. With `container` the popup is outside the menu:
+in that case the menu must also accept the clicks inside the container.
 
 ## Customization
 

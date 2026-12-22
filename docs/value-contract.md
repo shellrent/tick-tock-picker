@@ -307,6 +307,34 @@ An optional range can be partial in the model, but OK accepts only
 both endpoints or both empty. Reset and update keep the same rules
 of parsing, precision and copies, according to the lifecycle contract.
 
+### Validity of the visible text
+
+`getValidity()` and the `validityChange` event (GH-15) expose the errors that the picker
+already computes for its fields, in `_fieldErrors`, the only source also for native
+validity and messages:
+
+- `getValidity()` reads the text at that moment: `{ valid, reason, message, pending }`,
+  plus `start` and `end` (`{ valid, reason, message }`) in DateRangePicker and
+  TimeRangePicker, also with `range: false`. The main properties are those of the first
+  endpoint with an error. It returns `null` after `dispose()`.
+- `reason` is a stable key: `unreadable` (`invalidDate`/`invalidTime`), `unavailable`
+  (`unavailableDate`/`unavailableTime`), `tooLong` (`rangeTooLong`), `reversed`
+  (`rangeReversed`/`timeRangeReversed`), `required` (`requiredDate`/`requiredTime`),
+  `incomplete` (`incompleteRange`/`incompleteTimeRange`), or `null`. With `required` and
+  `incomplete` the text matches the model, but it cannot be confirmed.
+- `pending` is `true` when the text is acceptable but is not the model yet. It is only in
+  the method, because it changes at every accepted key press.
+- The event has the same properties without `pending` and is sent only when one of them
+  changes, compared with the last known state; the state at creation is only readable. It
+  is queued in a microtask, so an operation that changes the fields several times sends one
+  event, after its value events. Causes: typing, selection, `clear`, `reset`, `update`,
+  native reset, Cancel.
+- While typing, an error is notified at once; a text that becomes valid is notified when it
+  is adopted, not before the debounce ends.
+- A disabled picker is valid. An inline TimePicker without a field is always valid.
+- The `invalid`/`valid` options are a visual state decided by the application and the
+  `resetBlocked` warning does not concern the text: neither changes the validity.
+
 Form validation reuses the shared parser and not `Date.parse`.
 Submit and FormData immediately adopt valid pending text, keeping compatible
 localized values in the fields. Forms, messages and feedback are defined in the

@@ -167,6 +167,7 @@ specified in the [value contract](value-contract.md).
 | --- | --- | --- |
 | All three pickers | `show`, `shown`, `hide`, `hidden` in their own namespace | `reason`; `show` and `hide` are cancelable |
 | All three pickers | `confirm`, `cancel` in their own namespace | Selection values and `reason`, according to the lifecycle contract |
+| All pickers | `validityChange` in their own namespace (GH-15) | `valid`, `reason`, `message`; `start` and `end` (same properties) in DateRangePicker and TimeRangePicker, according to the [value contract](value-contract.md#validity-of-the-visible-text) |
 | DatePicker | `dateChange.tick-tock.date-picker` | `date` |
 | DateRangePicker | `startDateChange.tick-tock.date-range-picker`, `endDateChange.tick-tock.date-range-picker` | `date` |
 | TimePicker | `timeChange.tick-tock.time-picker` | `date` (time on the local day 1970-01-01), `value`, `technicalValue`, `plain` |
@@ -178,6 +179,7 @@ specified in the [value contract](value-contract.md).
 
 DatePicker translates the events inherited from DateRangePicker into its own namespace:
 because of this implementation, the parent's events are also observed on the host.
+`validityChange` is sent directly in the namespace of the concrete class, without the parent's.
 TimeRangePicker (#16) contains two `inline` TimePickers in the "From" and "To" groups
 (`role="group"` with a label); their `timeChange` events stay internal and do not bubble beyond
 their own group. The options are `format`, `startTime`, `endTime` (`H:i:s` or `PlainTime`),
@@ -235,6 +237,7 @@ including the Bootstrap variant; entry points and customization rules are in the
 | Confirmation, cancellation, reset, update and resource release | [lifecycle.spec.js](../tests/browser/lifecycle.spec.js) | Native forms and accessibility are verified by the dedicated suites |
 | Keyboard, accessible names, localization and axe | [accessibility.spec.js](../tests/browser/accessibility.spec.js) | Does not replace manual testing with assistive technologies |
 | Submit, reset, FormData and disabled fields | [forms.spec.js](../tests/browser/forms.spec.js) | Follows the boundaries of native events, described in the interaction contract |
+| `getValidity()` and `validityChange` | [validity.spec.js](../tests/browser/validity.spec.js), [validity.test.js](../tests/unit/validity.test.js) | Follows the text of the fields: the `invalid` option and `resetBlocked` are not validity |
 | Resize, simulated touch and local RTL | [responsive.spec.js](../tests/browser/responsive.spec.js) | Does not replace physical devices and virtual keyboards |
 | Namespace isolation and shared/one-off callbacks | [event-handler.test.js](../tests/unit/event-handler.test.js) | Does not replace the DOM tests of the pickers |
 | ESM, UMD and UMD with Popper, all also minified | [distribution.spec.js](../tests/browser/distribution.spec.js) | Verifies Data API, complete exports, events, instances and registry removal |

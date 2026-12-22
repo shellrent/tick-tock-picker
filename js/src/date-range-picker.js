@@ -3,8 +3,8 @@ import { bindInputAccessibility, createFeedback, createIconButton, showValidatio
 import { compileFormat, formatValue, getTimeFormatOfLayout, parseValue } from './util/format.js'
 import { PlainDate, PlainDateTime, PlainTime } from './util/plain-date.js'
 import {
-  describeDateValue, eventDateValue, isDateValueAllowed, isRangeTooLong, isRangeValueAllowed, normalizeDateValue,
-  normalizeCalendarConfig, sameValue, toCalendarDate
+  describeDateValue, eventDateValue, isDateValueAllowed, isRangeReversed, isRangeTooLong, isRangeValueAllowed,
+  normalizeDateValue, normalizeCalendarConfig, sameValue, toCalendarDate
 } from './util/value-validation.js'
 import { offeredClocks } from './util/time.js'
 import { today } from './util/calendar.js'
@@ -237,6 +237,7 @@ class DateRangePicker extends PickerComponent {
     this._renderView(this._config, { ...this._resetValue, calendarDate: this._config.calendarDate, selectEndDate: this._config.selectEndDate })
     this._invalidPrefill = prefill?.invalid ? prefill.texts : null
     this._showInvalidPrefill()
+    this._initializeValidity()
   }
 
   // The values written by the server in the adopted inputs (#11), read with the format:
@@ -696,18 +697,39 @@ class DateRangePicker extends PickerComponent {
   // outside the constraints marks every field (#19).
   _validateInputs() {
     const state = this._getInputState()
+    const errors = this._fieldErrors(state)
+    showValidation(this, errors)
+    this._setValidationState(!errors.some(Boolean))
+    return state.acceptable
+  }
+
+  // The reason (GH-15) and the message of each field, or null.
+  _fieldErrors(state) {
     const incomplete = this._config.range && Boolean(state.start) !== Boolean(state.end)
     const dates = [state.start, state.end]
     const readable = !state.unreadable.some(Boolean)
-    const unavailable = isRangeTooLong(state.start, state.end, this._config) ? this._rangeTooLongMessage() : this._label('unavailableDate')
-    const messages = state.inputs.map((input, index) => this._config.disabled ? '' :
-      state.unreadable[index] ? this._formatMessage('invalidDate') :
-        readable && !state.acceptable ? unavailable :
-          !dates[index] && this._config.required ? this._label('requiredDate') :
-            incomplete && !dates[index] ? this._label('incompleteRange') : '')
-    showValidation(this, messages)
-    this._setValidationState(!messages.some(Boolean))
-    return state.acceptable
+    return state.inputs.map((input, index) => this._config.disabled ? null :
+      state.unreadable[index] ? { reason: 'unreadable', message: this._formatMessage('invalidDate') } :
+        readable && !state.acceptable ? this._rejection(state.start, state.end) :
+          !dates[index] && this._config.required ? { reason: 'required', message: this._label('requiredDate') } :
+            incomplete && !dates[index] ? { reason: 'incomplete', message: this._label('incompleteRange') } : null)
+  }
+
+  _isPending(state) {
+    return state.acceptable && (!sameValue(state.start, this._startDate) || !sameValue(state.end, this._endDate))
+  }
+
+  // Why readable values are not accepted: the length (#21), the order alone (GH-14) or the
+  // other constraints. On the same day only the times are in the wrong order.
+  _rejection(start, end) {
+    if (isRangeTooLong(start, end, this._config)) {
+      return { reason: 'tooLong', message: this._rangeTooLongMessage() }
+    }
+    if (isRangeReversed(start, end, this._config)) {
+      const sameDay = sameValue(toCalendarDate(start), toCalendarDate(end))
+      return { reason: 'reversed', message: this._label(sameDay ? 'timeRangeReversed' : 'rangeReversed') }
+    }
+    return { reason: 'unavailable', message: this._label('unavailableDate') }
   }
 
   // The message of a range longer than maxRange, with the maximum length (#21).
